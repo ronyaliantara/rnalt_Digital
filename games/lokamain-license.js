@@ -600,8 +600,8 @@
   // - Mode Guru terkunci, tidak ada sinkron cloud,
   // - 1x per perangkat per game (disimpan di browser; bisa diulang bila data browser dihapus).
   // Berlaku otomatis untuk semua game yang memakai quiz-core.js (QuizCore.nextQuestion).
-  const COBA_SOAL = 5;
-  const COBA_MENIT = 10;
+  const COBA_SOAL = 10;
+  const COBA_MENIT = 15;
   const COBA_KEY = 'lokamain_coba_v1_' + GAME_SLUG;
 
   function cobaBaca() { try { return JSON.parse(localStorage.getItem(COBA_KEY)) || {}; } catch (_) { return {}; } }

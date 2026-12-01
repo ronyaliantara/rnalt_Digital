@@ -83,7 +83,7 @@
   });
   /* ================= Panel samping: UJI COBA GRATIS (game asli dalam Mode Coba) =================
      Game di folder games/ yang memakai mesin kuis (quiz-core) dibuka dengan ?coba=1:
-     5 soal bawaan, Mode Guru terkunci, 1x per perangkat (diatur games/lokamain-license.js).
+     10 soal bawaan, Mode Guru terkunci, 1x per perangkat (diatur games/lokamain-license.js).
      Dimatikan per game lewat Aplikasi Admin (centang "Coba Main Gratis"). */
   const COBA_TIDAK_DUKUNG = ['ular-tangga', 'ekspedisi-kapal', 'modul-tata-surya'];
   const panel = $('coba-panel');
@@ -117,7 +117,7 @@
       </div>
       <ul class="coba-facts">
         <li>✅ Game yang <b>sama persis</b> dengan versi lengkap, langsung main tanpa daftar</li>
-        <li>📝 Uji coba berisi <b>5 soal contoh</b>, 1× per perangkat</li>
+        <li>📝 Uji coba berisi <b>10 soal contoh</b>, 1× per perangkat</li>
         <li>🔐 Ganti soal sendiri (Mode Guru) tersedia di versi lengkap</li>
       </ul>
       <button type="button" class="btn btn-primary" id="coba-order">🛒 Pesan versi lengkap</button>`;
