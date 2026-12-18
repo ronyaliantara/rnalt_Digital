@@ -9,6 +9,6 @@ window.KELASKU_CONFIG = {
   mode: 'sheet',
   namaLes: 'Kelasku',
   namaGuru: '',
-  kunciPublik: { x: 'ISI_DARI_ALAT_LISENSI', y: 'ISI_DARI_ALAT_LISENSI' },
-  kontakAdmin: ''          // nomor WhatsApp admin untuk perpanjangan, mis. '6281234567890'
+  kunciPublik: { x: 'VbgkpYXleLlmQyUPxkBJpx9-N-6z-M5-l5gjBj2dXls', y: 'wvXRqHF7G_gQpYjOC_F2Gy5a2NU64-sej5VRWd9rQXU' },
+  kontakAdmin: '6287881258019'          // nomor WhatsApp admin untuk perpanjangan, mis. '6281234567890'
 };
