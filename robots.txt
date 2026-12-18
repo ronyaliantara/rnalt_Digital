@@ -3,5 +3,7 @@ Allow: /
 Disallow: /aplikasi_admin/
 # halaman game terkunci lisensi: tidak perlu muncul di hasil pencarian (halaman produk = play.html)
 Disallow: /games/
+# Kelasku Langganan (ruang kelas guru pelanggan)
+Disallow: /kelasku/
 
 Sitemap: https://rnaltdigital.my.id/sitemap.xml

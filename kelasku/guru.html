@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Kelasku — Guru</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<meta name="theme-color" content="#4f46e5">
+<script src="config.js"></script>
+<script src="db.js"></script>
+<script src="berkas.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="tailwind-3.4.17.js"></script>
+<script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'] } } } }</script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js" integrity="sha384-9Ax3MmS9AClxJyd5/zafcXXjxmwFhZCdsT6HJoJjarvCaAkJlk5QDzjLJm+Wdx5F" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<style>[x-cloak]{display:none!important} body{-webkit-tap-highlight-color:transparent}
+.inp{width:100%;border-radius:.75rem;border:1px solid #e2e8f0;background:#fff;padding:.6rem .85rem;font-size:.9rem}
+.inp:focus{outline:none;border-color:#6366f1;box-shadow:0 0 0 4px #e0e7ff}
+.btn{display:inline-flex;align-items:center;gap:.4rem;border-radius:.75rem;padding:.55rem 1rem;font-weight:700;font-size:.875rem;transition:.15s}
+.btn:active{transform:scale(.97)} .btn:disabled{opacity:.55}
+.btn-p{background:linear-gradient(90deg,#4f46e5,#7c3aed);color:#fff;box-shadow:0 6px 16px -6px #6366f1}
+.btn-p:hover{filter:brightness(1.08)} .btn-g{background:#fff;border:1px solid #e2e8f0;color:#334155} .btn-g:hover{background:#f8fafc}
+.btn-d{background:#fff1f2;color:#be123c} .btn-d:hover{background:#ffe4e6}
+.kartu{background:#fff;border:1px solid #eef0f4;border-radius:1.25rem;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+</style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen" x-data="guru()" x-init="init()" x-cloak>
+
+<!-- ===================== LOGIN ===================== -->
+<template x-if="page==='login'">
+  <div class="min-h-screen grid lg:grid-cols-2">
+    <div class="relative overflow-hidden bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 text-white px-6 pt-10 pb-24 lg:p-12 flex flex-col justify-between">
+      <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-white/10 blur-2xl"></div>
+      <div class="relative flex items-center gap-2.5"><span class="w-12 h-12 shrink-0 rounded-xl bg-white grid place-items-center shadow-lg shadow-indigo-900/20"><img :src="logo" alt="" class="w-10 h-10 object-contain rounded-lg"></span><div><p class="font-extrabold text-xl" x-text="namaLes"></p><p class="text-[11px] font-semibold uppercase tracking-wide text-white/75">Ruang Guru<span x-show="namaGuru"> · <span x-text="namaGuru"></span></span></p></div></div>
+      <div class="relative mt-10 lg:mt-0">
+        <h1 class="text-3xl lg:text-5xl font-extrabold leading-[1.1] tracking-tight"><span x-text="namaLes"></span><br><span class="bg-gradient-to-r from-amber-200 via-pink-200 to-sky-200 bg-clip-text text-transparent">Ujian &amp; Materi.</span></h1>
+        <p x-show="namaGuru" class="mt-4 inline-flex items-center gap-2 rounded-full bg-white/15 ring-1 ring-white/25 px-4 py-1.5 font-semibold">👩‍🏫 Guru <span x-text="namaGuru"></span></p>
+        <p class="mt-4 text-white/85 max-w-md">Ruang ujian &amp; materi untuk les: buat kelas, masukkan nama murid, unggah soal &amp; materi, lalu bagikan satu link. Murid tidak perlu akun — sekali klik, waktu langsung berjalan.</p>
+      </div>
+      <p class="relative hidden lg:block text-sm text-white/70">© 2026 Kelasku</p>
+    </div>
+    <div class="flex items-start lg:items-center justify-center px-5 -mt-16 lg:mt-0 pb-10 relative z-10">
+      <div class="w-full max-w-sm bg-white rounded-3xl shadow-xl shadow-indigo-100 border border-slate-100 p-6 sm:p-8">
+        <h2 class="text-2xl font-extrabold">Masuk Guru</h2>
+        <p class="text-slate-500 text-sm mt-1">Hanya guru yang perlu masuk.</p>
+        <template x-if="sheet">
+          <div class="mt-5 space-y-3 text-sm">
+            <p>Ruang Guru dibuka dari <b>Google Sheet Kelasku</b> milik Anda:</p>
+            <ol class="list-decimal pl-5 space-y-1 text-slate-700">
+              <li>Buka Google Sheet Kelasku Anda.</li>
+              <li>Klik menu <b>📘 Kelasku</b> → <b>3. Buka Ruang Guru</b>.</li>
+              <li>Klik tombol <b>Buka Ruang Guru</b>. Perangkat ini akan diingat.</li>
+            </ol>
+            <p x-show="lErr" class="bg-rose-50 text-rose-700 rounded-xl px-3 py-2" x-text="lErr"></p>
+            <p class="text-xs text-slate-500">Menu Kelasku belum muncul? Muat ulang Sheet lalu tunggu beberapa detik.</p>
+          </div>
+        </template>
+        <template x-if="!sheet"><div>
+        <p x-show="demo" class="mt-4 text-xs bg-amber-50 text-amber-800 rounded-xl p-3"><b>Mode demo</b> — database Supabase belum diisi di <code>config.js</code>. Data hanya tersimpan di browser ini. Isi email apa saja lalu klik Masuk.</p>
+        <form class="mt-5 space-y-4" @submit.prevent="masuk()">
+          <div><label class="text-sm font-semibold">Email</label><input x-model="lEmail" type="email" :required="!demo" autocomplete="username" class="inp mt-1.5" placeholder="guru@gmail.com"></div>
+          <div x-show="!demo"><label class="text-sm font-semibold">Kata sandi</label><input x-model="lPass" type="password" :required="!demo" autocomplete="current-password" class="inp mt-1.5"></div>
+          <p x-show="lErr" class="text-sm bg-rose-50 text-rose-700 rounded-xl px-3 py-2" x-text="lErr"></p>
+          <button :disabled="sibuk" class="btn btn-p w-full justify-center py-3" x-text="sibuk?'Memuat…':'Masuk'"></button>
+        </form>
+        </div></template>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- ===================== KERANGKA ===================== -->
+<template x-if="page!=='login'">
+<div>
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-100">
+    <div class="max-w-5xl mx-auto px-4 h-14 flex items-center gap-2 sm:gap-3">
+      <button @click="keKelas()" class="min-w-0 flex items-center gap-2"><img :src="logo" class="w-9 h-9 shrink-0 object-contain rounded-lg" alt=""><span class="min-w-0 text-left leading-tight"><span class="block truncate font-extrabold" x-text="namaLes"></span><span x-show="namaGuru" class="block truncate text-[11px] font-semibold text-slate-500">Guru <span x-text="namaGuru"></span></span></span></button>
+      <span x-show="demo" class="text-[10px] font-bold uppercase bg-amber-100 text-amber-800 rounded-full px-2 py-0.5">Demo</span>
+      <div class="ml-auto shrink-0 flex items-center gap-1.5 sm:gap-2 text-sm">
+        <span x-show="!sheet" class="hidden lg:inline text-slate-500" x-text="email"></span>
+        <span x-show="sheet && lis.status" class="hidden md:inline text-[11px] font-bold rounded-full px-2 py-0.5" :class="lis.status==='aktif' ? (lis.sisaHari<=7 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700') : 'bg-rose-100 text-rose-700'" x-text="labelLisensi()"></span>
+        <button @click="bukaGame()" class="btn btn-g !py-1.5 !px-2.5 sm:!px-4 whitespace-nowrap" :class="page==='game' && '!border-indigo-300 !text-indigo-700 !bg-indigo-50'">🎮 Game</button>
+        <button @click="bukaAtur()" class="btn btn-g !py-1.5 !px-2.5 sm:!px-4" title="Pengaturan logo & kata sandi">⚙<span class="hidden sm:inline"> Pengaturan</span></button>
+        <button @click="keluar()" class="btn btn-g !py-1.5 !px-2.5 sm:!px-4">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-6 pb-24">
+    <!-- ---------- pemberitahuan langganan (Kelasku Langganan) ---------- -->
+    <template x-if="sheet && pesanLisensi()">
+      <div class="mb-5 rounded-2xl border px-4 py-3 text-sm flex flex-wrap items-center gap-x-4 gap-y-2" :class="lis.status==='aktif' ? 'bg-amber-50 border-amber-200 text-amber-900' : 'bg-rose-50 border-rose-200 text-rose-900'">
+        <span class="flex-1 min-w-[14rem]" x-html="pesanLisensi()"></span>
+        <a x-show="kontak" :href="'https://wa.me/' + kontak + '?text=' + encodeURIComponent('Halo admin, saya ingin memperpanjang langganan Kelasku untuk ' + namaLes + '.')" target="_blank" rel="noopener" class="btn btn-p !py-1.5 whitespace-nowrap">Perpanjang via WhatsApp</a>
+      </div>
+    </template>
+
+    <!-- ---------- DAFTAR KELAS ---------- -->
+    <template x-if="page==='kelas'">
+      <section>
+        <!-- sambutan -->
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 text-white p-6 sm:p-8 shadow-xl shadow-violet-200">
+          <div class="absolute -top-16 -right-10 w-64 h-64 rounded-full bg-white/10"></div>
+          <div class="absolute -bottom-20 right-40 w-48 h-48 rounded-full bg-fuchsia-300/20"></div>
+          <div class="absolute top-6 right-1/3 hidden md:flex gap-2 opacity-70"><span class="w-3 h-3 rounded bg-amber-300"></span><span class="w-3 h-3 rounded bg-pink-300 mt-4"></span><span class="w-3 h-3 rounded bg-sky-300"></span></div>
+          <div class="relative flex items-center gap-6">
+            <div class="flex-1 min-w-0">
+              <p class="text-sm text-white/75" x-text="tanggalHariIni()"></p>
+              <h1 class="mt-1 text-2xl sm:text-3xl font-extrabold leading-tight"><span x-text="sapaan()"></span>, <span x-text="namaGuru ? 'Guru ' + namaGuru : 'Guru'"></span> 👋</h1>
+              <p class="mt-2 text-white/85 max-w-lg">Siap mengajar hari ini? Buat kelas, unggah soal, lalu bagikan link ke murid.</p>
+              <div class="mt-5 flex flex-wrap gap-2">
+                <button @click="fKelas={buka:true,id:null,nama:''}" class="btn bg-white text-indigo-700 hover:bg-indigo-50 shadow-lg">+ Kelas baru</button>
+                <button x-show="kelasList.length===1" @click="bukaKelas(kelasList[0])" class="btn bg-white/15 text-white ring-1 ring-white/30 hover:bg-white/25">Buka <span x-text="kelasList[0] && kelasList[0].nama"></span> →</button>
+              </div>
+            </div>
+            <div class="hidden sm:grid shrink-0 w-32 h-32 lg:w-40 lg:h-40 rounded-[2rem] bg-white place-items-center shadow-2xl shadow-indigo-900/30 rotate-3"><img :src="logo" alt="" class="w-24 h-24 lg:w-32 lg:h-32 object-contain rounded-2xl"></div>
+          </div>
+        </div>
+
+        <!-- angka ringkas -->
+        <div class="mt-5 grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <template x-for="st in [['🏫','Kelas',kelasList.length,'bg-indigo-50 text-indigo-600'],['🧑‍🎓','Murid',totalDash('murid'),'bg-pink-50 text-pink-600'],['📝','Ujian',totalDash('ujian'),'bg-amber-50 text-amber-600'],['🟢','Sedang terbit',totalDash('terbit'),'bg-emerald-50 text-emerald-600']]" :key="st[1]">
+            <div class="kartu p-4 flex items-center gap-3">
+              <span class="w-11 h-11 rounded-xl grid place-items-center text-xl" :class="st[3]" x-text="st[0]"></span>
+              <div><p class="text-2xl font-extrabold leading-none" x-text="st[2]"></p><p class="mt-1 text-xs font-semibold text-slate-500" x-text="st[1]"></p></div>
+            </div>
+          </template>
+        </div>
+
+        <div class="mt-6 grid lg:grid-cols-3 gap-6">
+          <!-- kelas -->
+          <div class="lg:col-span-2">
+            <div class="flex items-end justify-between"><div><h2 class="text-xl font-extrabold">Kelas Saya</h2><p class="text-slate-500 text-sm">Setiap kelas punya link sendiri untuk murid.</p></div></div>
+            <p x-show="memuat" class="mt-6 text-slate-400">Memuat…</p>
+            <div class="mt-4 grid sm:grid-cols-2 gap-4">
+              <template x-for="(k,i) in kelasList" :key="k._id">
+                <div class="kartu overflow-hidden hover:shadow-lg hover:-translate-y-0.5 transition cursor-pointer group" @click="bukaKelas(k)">
+                  <div class="h-20 relative" :class="['bg-gradient-to-br from-indigo-500 to-violet-500','bg-gradient-to-br from-fuchsia-500 to-pink-500','bg-gradient-to-br from-amber-400 to-orange-500','bg-gradient-to-br from-sky-500 to-indigo-500'][i%4]">
+                    <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-white/15"></div>
+                    <span class="absolute left-5 -bottom-6 w-12 h-12 rounded-2xl bg-white shadow-md grid place-items-center font-extrabold text-xl text-slate-700" x-text="k.nama.slice(0,1).toUpperCase()"></span>
+                  </div>
+                  <div class="p-5 pt-8">
+                    <p class="font-bold text-lg leading-tight group-hover:text-indigo-700" x-text="k.nama"></p>
+                    <p class="mt-1 text-xs text-slate-500">Kode kelas <b class="font-mono text-indigo-600 tracking-wider" x-text="k._id"></b></p>
+                    <div class="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
+                      <span class="rounded-full bg-pink-50 text-pink-700 px-2.5 py-1">🧑‍🎓 <span x-text="(dash.per[k._id]||{}).murid ?? '…'"></span> murid</span>
+                      <span class="rounded-full bg-amber-50 text-amber-700 px-2.5 py-1">📝 <span x-text="(dash.per[k._id]||{}).ujian ?? '…'"></span> ujian</span>
+                      <span x-show="(dash.per[k._id]||{}).terbit" class="rounded-full bg-emerald-50 text-emerald-700 px-2.5 py-1">🟢 <span x-text="(dash.per[k._id]||{}).terbit"></span> terbit</span>
+                    </div>
+                  </div>
+                </div>
+              </template>
+              <button @click="fKelas={buka:true,id:null,nama:''}" class="rounded-2xl border-2 border-dashed border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 text-slate-400 hover:text-indigo-600 transition p-6 grid place-items-center min-h-[11rem]">
+                <span class="text-center"><span class="block text-3xl">＋</span><span class="block mt-1 font-semibold">Tambah kelas</span><span class="block text-xs mt-0.5">mis. "Kelas 8A"</span></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- samping -->
+          <div class="space-y-6">
+            <div class="kartu p-5">
+              <p class="font-extrabold">🟢 Ujian yang sedang terbit</p>
+              <p x-show="!dash.aktif.length" class="mt-3 text-sm text-slate-500 bg-slate-50 rounded-xl p-3">Belum ada ujian yang terbit. Buka kelas → <b>Terbitkan</b> ujian agar murid bisa mengerjakan.</p>
+              <div class="mt-3 space-y-2">
+                <template x-for="u in dash.aktif.slice(0,5)" :key="u._id">
+                  <button @click="bukaKelasId(u.kelasId)" class="w-full text-left rounded-xl border border-slate-100 hover:border-indigo-200 hover:bg-indigo-50/40 p-3 transition">
+                    <p class="font-semibold text-sm leading-snug" x-text="u.judul"></p>
+                    <p class="mt-0.5 text-xs text-slate-500"><span x-text="namaKelas(u.kelasId)"></span> · <span x-text="u.durasi"></span> menit</p>
+                  </button>
+                </template>
+              </div>
+            </div>
+            <div class="kartu p-5">
+              <p class="font-extrabold">✨ Langkah cepat</p>
+              <ol class="mt-3 space-y-2.5 text-sm">
+                <template x-for="(l,i) in [['Buat kelas', kelasList.length>0],['Isi nama murid', totalDash('murid')>0],['Buat / impor soal ujian', totalDash('ujian')>0],['Terbitkan & bagikan link', totalDash('terbit')>0]]" :key="i">
+                  <li class="flex items-center gap-2.5">
+                    <span class="w-6 h-6 rounded-full grid place-items-center text-xs font-bold shrink-0" :class="l[1] ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-500'" x-text="l[1] ? '✓' : i+1"></span>
+                    <span :class="l[1] ? 'text-slate-400 line-through' : 'font-medium'" x-text="l[0]"></span>
+                  </li>
+                </template>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </section>
+    </template>
+
+    <!-- ---------- GAME INTERAKTIF ---------- -->
+    <template x-if="page==='game'">
+      <section>
+        <button @click="keKelas()" class="text-sm text-slate-500 hover:text-indigo-600">← Semua kelas</button>
+        <div class="mt-2 flex items-start justify-between gap-3 flex-wrap">
+          <div><h1 class="text-2xl font-extrabold">🎮 Game Interaktif</h1><p class="text-slate-500 text-sm mt-1">Mainkan bersama murid di Smart TV, IFP, atau proyektor kelas.</p></div>
+          <button @click="fGame={buka:true,judul:'',url:'',err:''}" class="btn btn-g">+ Tambah game</button>
+        </div>
+        <p class="mt-4 text-sm bg-amber-50 text-amber-900 rounded-xl p-3">Link game ini berlisensi untuk Anda dan hanya aktif di <b>satu layar</b> pada satu waktu. Buka di layar kelas, jangan dibagikan ke murid.</p>
+        <p x-show="memuatGame" class="mt-6 text-slate-500">Memuat…</p>
+        <p x-show="!memuatGame && !gameList.length" class="mt-6 text-sm text-slate-500 bg-slate-50 rounded-xl p-4">Belum ada game. Klik <b>+ Tambah game</b>, lalu tempel link dari Admin.</p>
+        <div class="mt-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <template x-for="g in gameList" :key="g._id">
+            <div class="kartu overflow-hidden flex flex-col">
+              <div class="aspect-[16/10] relative bg-gradient-to-br from-indigo-500 to-fuchsia-500 grid place-items-center text-5xl">🎮<img x-show="g.gambar" :src="g.gambar || 'data:,'" alt="" class="absolute inset-0 w-full h-full object-cover"></div>
+              <div class="p-5 flex-1 flex flex-col">
+                <p class="font-bold text-lg leading-tight" x-text="g.judul"></p>
+                <p x-show="g.ket" class="mt-1 text-sm text-slate-600" x-text="g.ket"></p>
+                <div class="mt-auto pt-4 flex flex-wrap gap-2">
+                  <a :href="g.url" target="_blank" rel="noopener noreferrer" class="btn btn-p !px-3">▶ Mainkan</a>
+                  <button @click="salin(g.url)" class="btn btn-g !px-3">Salin link</button>
+                  <button @click="hapusGame(g)" class="btn btn-d !px-3 ml-auto">Hapus</button>
+                </div>
+              </div>
+            </div>
+          </template>
+        </div>
+      </section>
+    </template>
+
+    <!-- ---------- DETAIL KELAS ---------- -->
+    <template x-if="page==='detail' && kelas">
+      <section>
+        <button @click="keKelas()" class="text-sm text-slate-500 hover:text-indigo-600">← Semua kelas</button>
+        <div class="mt-2 flex items-start justify-between gap-3 flex-wrap">
+          <h1 class="text-2xl font-extrabold" x-text="kelas.nama"></h1>
+          <div class="flex gap-2"><button @click="fKelas={buka:true,id:kelas._id,nama:kelas.nama}" class="btn btn-g">Ubah nama</button><button @click="hapusKelas()" class="btn btn-d">Hapus kelas</button></div>
+        </div>
+
+        <!-- bagikan link -->
+        <div class="mt-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white p-5 flex flex-col sm:flex-row sm:items-center gap-4">
+          <div class="flex-1 min-w-0">
+            <p class="text-xs font-bold uppercase tracking-wider text-white/70">Link untuk murid</p>
+            <p class="mt-1 font-mono text-sm truncate" x-text="linkMurid(kelas._id)"></p>
+            <p class="mt-1 text-xs text-white/80">Atau buka halaman murid lalu ketik kode <b class="font-mono tracking-wider" x-text="kelas._id"></b></p>
+          </div>
+          <div class="flex gap-2 shrink-0">
+            <button @click="salin(linkMurid(kelas._id))" class="btn bg-white text-indigo-700">Salin link</button>
+            <a :href="'https://wa.me/?text='+encodeURIComponent('Link ujian '+kelas.nama+': '+linkMurid(kelas._id))" target="_blank" rel="noopener" class="btn bg-emerald-500 text-white">WhatsApp</a>
+          </div>
+        </div>
+
+        <div class="mt-6 flex gap-1 border-b border-slate-200">
+          <template x-for="t in [['ujian','Ujian & Soal'],['materi','📚 Materi ('+materiList.length+')'],['murid','Murid ('+murid.length+')'],['absen','📋 Absen']]">
+            <button @click="t[0]==='absen' ? bukaAbsen() : tab=t[0]" class="px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px" :class="tab===t[0]?'border-indigo-600 text-indigo-600':'border-transparent text-slate-500'" x-text="t[1]"></button>
+          </template>
+        </div>
+
+        <!-- tab ujian -->
+        <div x-show="tab==='ujian'" class="mt-5">
+          <div class="flex justify-end"><button @click="ujianBaru()" class="btn btn-p">+ Ujian baru</button></div>
+          <div x-show="!ujianList.length" class="mt-4 kartu p-8 text-center text-slate-500 text-sm">Belum ada ujian. Klik <b>Ujian baru</b> untuk mengunggah soal.</div>
+          <div class="mt-4 space-y-3">
+            <template x-for="u in ujianList" :key="u._id">
+              <div class="kartu p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <p class="font-bold" x-text="u.judul"></p>
+                    <span class="text-[11px] font-bold rounded-full px-2 py-0.5" :class="warnaStatus(u.status)" x-text="labelStatus(u.status)"></span>
+                    <span x-show="u.nilaiTerbit" class="text-[11px] font-bold rounded-full px-2 py-0.5 bg-sky-100 text-sky-700">Nilai terlihat murid</span>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-0.5"><span x-text="(u.soal||[]).length"></span> soal · <span x-text="u.durasi"></span> menit</p>
+                </div>
+                <div class="flex gap-2 flex-wrap">
+                  <button x-show="u.status!=='terbit'" @click="ubahStatus(u,'terbit')" class="btn btn-g !text-emerald-700">Terbitkan</button>
+                  <button x-show="u.status==='terbit'" @click="ubahStatus(u,'ditutup')" class="btn btn-g !text-amber-700">Tutup</button>
+                  <button @click="editUjian(u)" class="btn btn-g">Edit soal</button>
+                  <button @click="unduhWordUjian(u)" class="btn btn-g" title="Unduh soal + kunci sebagai Word">⬇ Word</button>
+                  <button @click="bukaSalin(u)" class="btn btn-g" title="Pakai soal yang sama di kelas lain (mis. 7A, 7B)">⧉ Salin ke kelas</button>
+                  <button @click="bukaHasil(u)" class="btn btn-p">Hasil</button>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <!-- tab materi -->
+        <div x-show="tab==='materi'" class="mt-5">
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <p class="text-sm text-slate-500">Bahan belajar untuk murid: teks, gambar, dan link (Google Sheet/Docs/Slides, Canva, Lumi, YouTube, dll).</p>
+            <button @click="materiBaru()" class="btn btn-p">+ Materi baru</button>
+          </div>
+          <div x-show="!materiList.length" class="mt-4 kartu p-8 text-center text-slate-500 text-sm">Belum ada materi. Klik <b>Materi baru</b> untuk menambahkan bahan belajar.</div>
+          <div class="mt-4 space-y-3">
+            <template x-for="mt in materiList" :key="mt._id">
+              <div class="kartu p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+                <div class="w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br from-amber-400 to-pink-500 grid place-items-center text-xl">📚</div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <p class="font-bold" x-text="mt.judul"></p>
+                    <span class="text-[11px] font-bold rounded-full px-2 py-0.5" :class="mt.tampil ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'" x-text="mt.tampil ? 'Terbit' : 'Draf'"></span>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-0.5" x-text="ringkasMateri(mt)"></p>
+                  <div class="mt-1.5 flex flex-wrap gap-1">
+                    <template x-for="l in linkMateri(mt).slice(0,5)"><span class="text-[11px] font-semibold rounded-full px-2 py-0.5" :class="jenisLink(l.url).warna" x-text="jenisLink(l.url).ikon + ' ' + jenisLink(l.url).nama"></span></template>
+                  </div>
+                </div>
+                <div class="flex gap-2 flex-wrap">
+                  <button x-show="!mt.tampil" @click="tampilMateri(mt,true)" class="btn btn-g !text-emerald-700">Terbitkan</button>
+                  <button x-show="mt.tampil" @click="tampilMateri(mt,false)" class="btn btn-g !text-amber-700">Sembunyikan</button>
+                  <button @click="editMateri(mt)" class="btn btn-g">Edit</button>
+                  <button @click="bukaSalin(mt,'materi')" class="btn btn-g" title="Pakai materi yang sama di kelas lain">⧉ Salin ke kelas</button>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <!-- tab absen -->
+        <div x-show="tab==='absen'" class="mt-5 grid lg:grid-cols-5 gap-5">
+          <div class="lg:col-span-3 kartu p-5">
+            <div class="flex items-end gap-3 flex-wrap">
+              <label class="text-sm font-semibold">Tanggal<input type="date" :value="ab.tgl" @change="(!ab.kotor || confirm('Perubahan absen belum disimpan. Pindah tanggal?')) ? pilihTanggal($event.target.value) : ($event.target.value = ab.tgl)" class="inp mt-1 !w-auto"></label>
+              <p class="text-sm text-slate-500 pb-2" x-text="ab.tgl && fmtTgl(ab.tgl)"></p>
+              <span x-show="ab.semua.some(x=>x._id===ab.tgl)" class="mb-2 text-[11px] font-bold rounded-full px-2 py-0.5 bg-emerald-100 text-emerald-700">Sudah diisi</span>
+              <button @click="semuaHadir()" class="btn btn-g ml-auto">✓ Semua hadir</button>
+            </div>
+            <p x-show="!murid.length" class="mt-4 text-sm text-slate-500 bg-slate-50 rounded-xl p-4">Belum ada murid. Isi nama murid dulu di tab <b>Murid</b>.</p>
+            <div class="mt-4 divide-y divide-slate-100">
+              <template x-for="(m,i) in murid" :key="m._id">
+                <div class="py-2.5 flex items-center gap-3">
+                  <span class="w-6 text-xs text-slate-400" x-text="i+1"></span>
+                  <p class="flex-1 font-medium min-w-0 truncate" x-text="m.nama"></p>
+                  <div class="flex gap-1">
+                    <template x-for="s in [['H','Hadir','bg-emerald-500'],['S','Sakit','bg-sky-500'],['I','Izin','bg-amber-500'],['A','Alpa','bg-rose-500']]" :key="s[0]">
+                      <button @click="tandai(m, s[0])" :title="s[1]" class="w-9 h-9 rounded-lg text-sm font-bold border transition"
+                        :class="ab.status[m._id]===s[0] ? s[2]+' text-white border-transparent' : 'bg-white text-slate-400 border-slate-200 hover:border-slate-300'" x-text="s[0]"></button>
+                    </template>
+                  </div>
+                </div>
+              </template>
+            </div>
+            <label class="mt-3 block text-sm font-semibold">Catatan <span class="font-normal text-slate-400">(opsional, mis. materi hari ini)</span><input x-model="ab.catatan" @input="ab.kotor=true" class="inp mt-1" placeholder="Bab 2 — latihan soal"></label>
+            <div class="mt-4 flex items-center gap-2 flex-wrap">
+              <p class="text-xs text-slate-500"><template x-for="(v,k) in hitungHari(ab.status)" :key="k"><span class="mr-2"><b x-text="k"></b> <span x-text="v"></span></span></template></p>
+              <button x-show="ab.semua.some(x=>x._id===ab.tgl)" @click="hapusAbsen()" class="btn btn-d ml-auto">Hapus</button>
+              <button @click="simpanAbsen()" :disabled="sibuk || !murid.length" class="btn btn-p" :class="!ab.semua.some(x=>x._id===ab.tgl) && 'ml-auto'" x-text="ab.kotor ? 'Simpan absen •' : 'Simpan absen'"></button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-2 kartu p-5 h-fit">
+            <div class="flex items-center gap-2 flex-wrap">
+              <p class="font-extrabold">Rekap absen</p>
+              <select x-model="ab.bulan" class="inp !w-auto !py-1.5 ml-auto text-sm">
+                <option value="">Semua</option>
+                <template x-for="b in [...new Set([hariIni().slice(0,7), ...bulanAbsen()])]" :key="b"><option :value="b" x-text="fmtBulan(b)" :selected="b===ab.bulan"></option></template>
+              </select>
+            </div>
+            <p class="mt-1 text-xs text-slate-500"><span x-text="hariRekap().length"></span> pertemuan tercatat</p>
+            <div class="mt-3 flex flex-wrap gap-1.5">
+              <template x-for="d in hariRekap()" :key="d._id">
+                <button @click="(!ab.kotor || confirm('Perubahan absen belum disimpan. Pindah tanggal?')) && pilihTanggal(d._id)" class="text-xs rounded-lg px-2 py-1 border" :class="d._id===ab.tgl ? 'bg-indigo-600 text-white border-indigo-600' : 'border-slate-200 hover:border-indigo-300'" x-text="fmtTgl(d._id, true)"></button>
+              </template>
+            </div>
+            <div class="mt-3 overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead><tr class="text-left text-xs text-slate-500 border-b border-slate-100"><th class="py-2 pr-2">Nama</th><th class="px-1 text-emerald-600">H</th><th class="px-1 text-sky-600">S</th><th class="px-1 text-amber-600">I</th><th class="px-1 text-rose-600">A</th><th class="px-1">%</th></tr></thead>
+                <tbody>
+                  <template x-for="r in rekapAbsen()" :key="r.m._id">
+                    <tr class="border-b border-slate-50"><td class="py-1.5 pr-2 truncate max-w-[9rem]" x-text="r.m.nama"></td><td class="px-1" x-text="r.H"></td><td class="px-1" x-text="r.S"></td><td class="px-1" x-text="r.I"></td><td class="px-1" x-text="r.A"></td>
+                      <td class="px-1 font-bold" :class="r.persen==null ? 'text-slate-300' : r.persen>=80 ? 'text-emerald-600' : 'text-rose-600'" x-text="r.persen==null ? '—' : r.persen + '%'"></td></tr>
+                  </template>
+                </tbody>
+              </table>
+            </div>
+            <button @click="unduhAbsen()" class="btn btn-p w-full justify-center mt-4">⬇ Unduh Excel</button>
+          </div>
+        </div>
+
+        <!-- tab murid -->
+        <div x-show="tab==='murid'" class="mt-5 grid md:grid-cols-5 gap-5">
+          <div class="md:col-span-2 kartu p-5 h-fit">
+            <p class="font-bold">Tambah murid</p>
+            <p class="text-xs text-slate-500 mt-0.5">Satu nama per baris. Bisa tempel dari Excel / WhatsApp.</p>
+            <textarea x-model="fMurid" rows="7" class="inp mt-3" placeholder="Ahmad Fauzi&#10;Siti Aminah&#10;Budi Santoso"></textarea>
+            <button @click="tambahMurid()" :disabled="sibuk" class="btn btn-p mt-3 w-full justify-center">Simpan</button>
+          </div>
+          <div class="md:col-span-3 kartu divide-y divide-slate-100">
+            <p x-show="!murid.length" class="p-6 text-sm text-slate-500 text-center">Belum ada murid.</p>
+            <template x-for="(m,i) in murid" :key="m._id">
+              <div class="px-4 py-2.5 flex items-center gap-3">
+                <span class="w-7 text-xs text-slate-400" x-text="i+1"></span>
+                <p class="flex-1 font-medium" x-text="m.nama"></p>
+                <button @click="ubahMurid(m)" class="text-xs text-slate-500 hover:text-indigo-600">Ubah</button>
+                <button @click="hapusMurid(m)" class="text-xs text-rose-500 hover:text-rose-700">Hapus</button>
+              </div>
+            </template>
+          </div>
+        </div>
+      </section>
+    </template>
+
+    <!-- ---------- EDITOR UJIAN ---------- -->
+    <template x-if="page==='edit' && ed">
+      <section>
+        <button @click="kembaliDetail()" class="text-sm text-slate-500 hover:text-indigo-600">← <span x-text="kelas.nama"></span></button>
+        <h1 class="mt-2 text-2xl font-extrabold" x-text="ed.id ? 'Edit ujian' : 'Ujian baru'"></h1>
+
+        <div class="mt-4 kartu p-5 grid sm:grid-cols-6 gap-4">
+          <label class="sm:col-span-4 text-sm font-semibold">Judul<input x-model="ed.judul" class="inp mt-1" placeholder="Latihan Pecahan — Pertemuan 3"></label>
+          <label class="sm:col-span-2 text-sm font-semibold">Durasi (menit)<input x-model.number="ed.durasi" type="number" min="1" max="600" class="inp mt-1"></label>
+          <label class="sm:col-span-6 text-sm font-semibold">Petunjuk untuk murid <span class="font-normal text-slate-400">(opsional)</span><textarea x-model="ed.petunjuk" rows="2" class="inp mt-1" placeholder="Kerjakan dengan jujur. Jawaban tersimpan otomatis."></textarea></label>
+          <label class="sm:col-span-2 text-sm font-semibold">Status
+            <select x-model="ed.status" class="inp mt-1"><option value="draft">Draf (belum terlihat)</option><option value="terbit">Terbit (bisa dikerjakan)</option><option value="ditutup">Ditutup</option></select></label>
+          <label class="sm:col-span-4 flex items-center gap-2 text-sm mt-6"><input type="checkbox" x-model="ed.acak" class="w-4 h-4 accent-indigo-600"> Acak urutan soal & pilihan jawaban untuk tiap murid</label>
+          <div class="sm:col-span-6 rounded-xl bg-amber-50 border border-amber-100 p-3 text-sm">
+            <label class="flex items-center gap-2 font-semibold"><input type="checkbox" x-model="ed.aman" class="w-4 h-4 accent-indigo-600"> 🔒 Mode aman</label>
+            <p class="mt-1 text-xs text-slate-600">Layar penuh, salin-tempel & klik kanan dimatikan, dan setiap kali murid keluar dari halaman ujian (pindah aplikasi / tab) akan dicatat.</p>
+            <label x-show="ed.aman" class="mt-2 flex items-center gap-2 text-xs font-semibold flex-wrap">Kumpulkan otomatis bila keluar halaman
+              <input x-model.number="ed.batasKeluar" type="number" min="0" max="20" class="inp !w-16 !py-1"> kali <span class="font-normal text-slate-500">(0 = hanya dicatat, tidak dikumpulkan)</span></label>
+          </div>
+        </div>
+
+        <div class="mt-6 flex items-center justify-between gap-2 flex-wrap">
+          <p class="font-bold">Soal (<span x-text="ed.soal.length"></span>) · total poin <span x-text="ed.soal.reduce((a,s)=>a+(+s.poin||0),0)"></span></p>
+          <div class="flex gap-2 flex-wrap">
+            <label class="btn btn-g cursor-pointer" :class="sibuk && 'opacity-50 pointer-events-none'">📄 Impor Word<input type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="hidden" @change="imporWord($event)"></label>
+            <button @click="unduhWordEditor()" class="btn btn-g">⬇ Unduh Word</button>
+            <button @click="impor={buka:true,teks:''}" class="btn btn-g">📋 Tempel teks</button>
+          </div>
+        </div>
+
+        <div class="mt-3 space-y-4">
+          <template x-for="(s,i) in ed.soal" :key="s.id">
+            <div class="kartu p-5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-700 grid place-items-center font-bold text-sm" x-text="i+1"></span>
+                <select x-model="s.tipe" @change="ubahTipe(s)" class="inp !w-auto !py-1.5"><option value="pg">Pilihan ganda</option><option value="isian">Isian singkat</option><option value="esai">Esai</option></select>
+                <label class="text-xs text-slate-500 flex items-center gap-1">Poin <input x-model.number="s.poin" type="number" min="0" class="inp !w-16 !py-1"></label>
+                <div class="ml-auto flex gap-1 text-slate-400">
+                  <button @click="geser(i,-1)" :disabled="i===0" class="px-2 hover:text-slate-700 disabled:opacity-30" title="Naik">▲</button>
+                  <button @click="geser(i,1)" :disabled="i===ed.soal.length-1" class="px-2 hover:text-slate-700 disabled:opacity-30" title="Turun">▼</button>
+                  <button @click="ed.soal.splice(i,1)" class="px-2 hover:text-rose-600" title="Hapus soal">✕</button>
+                </div>
+              </div>
+              <textarea x-model="s.teks" rows="2" class="inp mt-3" placeholder="Tulis pertanyaan…"></textarea>
+              <div class="mt-2 flex items-center gap-3">
+                <template x-if="s.gambar"><div class="relative"><img :src="s.gambar" class="max-h-40 rounded-lg border"><button @click="s.gambar=''" class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-rose-500 text-white text-xs">✕</button></div></template>
+                <label class="text-xs font-semibold text-indigo-600 cursor-pointer hover:underline"><span x-text="s.gambar?'Ganti gambar':'+ Tambah gambar'"></span><input type="file" accept="image/*" class="hidden" @change="pasangGambar(s,$event)"></label>
+              </div>
+
+              <template x-if="s.tipe==='pg'">
+                <div class="mt-3 space-y-2">
+                  <template x-for="(o,j) in s.opsi" :key="j">
+                    <div class="flex items-start gap-2">
+                      <button @click="s.kunci=j" class="w-8 h-8 shrink-0 rounded-full border-2 font-bold text-sm" :class="s.kunci===j?'bg-emerald-500 border-emerald-500 text-white':'border-slate-300 text-slate-500'" x-text="'ABCDEF'[j]" title="Tandai sebagai jawaban benar"></button>
+                      <div class="flex-1 min-w-0">
+                        <input x-model="s.opsi[j]" class="inp !py-1.5" :placeholder="(s.opsiGambar||[])[j] ? 'Keterangan (boleh kosong)' : 'Pilihan '+'ABCDEF'[j]">
+                        <template x-if="(s.opsiGambar||[])[j]"><div class="relative inline-block mt-1.5"><img :src="s.opsiGambar[j]" class="max-h-24 rounded-lg border"><button @click="s.opsiGambar[j]=''" class="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-rose-500 text-white text-[10px]" title="Hapus gambar pilihan">✕</button></div></template>
+                      </div>
+                      <label class="shrink-0 h-8 px-2 grid place-items-center rounded-lg border border-slate-200 text-slate-500 hover:text-indigo-600 hover:border-indigo-300 cursor-pointer text-sm" title="Gambar untuk pilihan ini">🖼<input type="file" accept="image/*" class="hidden" @change="pasangGambarOpsi(s,j,$event)"></label>
+                      <button @click="hapusOpsi(s,j)" x-show="s.opsi.length>2" class="h-8 text-slate-300 hover:text-rose-500 px-1">✕</button>
+                    </div>
+                  </template>
+                  <div class="flex items-center gap-3 text-xs">
+                    <button x-show="s.opsi.length<6" @click="s.opsi.push('')" class="font-semibold text-indigo-600 hover:underline">+ Pilihan</button>
+                    <span class="text-slate-400">Klik huruf untuk menandai jawaban benar · 🖼 = pilihan berupa gambar.</span>
+                  </div>
+                </div>
+              </template>
+              <template x-if="s.tipe==='isian'">
+                <label class="mt-3 block text-xs font-semibold text-slate-600">Kunci jawaban <span class="font-normal">(beberapa jawaban benar pisahkan dengan | , huruf besar/kecil diabaikan)</span>
+                  <input x-model="s.kunci" class="inp mt-1" placeholder="12 | dua belas"></label>
+              </template>
+              <template x-if="s.tipe==='esai'">
+                <label class="mt-3 block text-xs font-semibold text-slate-600">Pedoman jawaban <span class="font-normal">(opsional, hanya terlihat guru saat menilai — esai dinilai manual di halaman Hasil)</span>
+                  <textarea x-model="s.kunci" rows="2" class="inp mt-1" placeholder="Contoh jawaban yang benar…"></textarea></label>
+              </template>
+            </div>
+          </template>
+        </div>
+
+        <div class="mt-4 grid grid-cols-3 gap-2">
+          <button @click="tambahSoal('pg')" class="btn btn-g justify-center border-dashed">+ Pilihan ganda</button>
+          <button @click="tambahSoal('isian')" class="btn btn-g justify-center border-dashed">+ Isian</button>
+          <button @click="tambahSoal('esai')" class="btn btn-g justify-center border-dashed">+ Esai</button>
+        </div>
+
+        <div class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 z-20">
+          <div class="max-w-5xl mx-auto px-4 py-3 flex items-center gap-2">
+            <button x-show="ed.id" @click="hapusUjian()" class="btn btn-d">Hapus ujian</button>
+            <span class="ml-auto"></span>
+            <button @click="kembaliDetail()" class="btn btn-g">Batal</button>
+            <button @click="simpanUjian()" :disabled="sibuk" class="btn btn-p" x-text="sibuk?'Menyimpan…':'Simpan ujian'"></button>
+          </div>
+        </div>
+      </section>
+    </template>
+
+    <!-- ---------- EDITOR MATERI ---------- -->
+    <template x-if="page==='materi' && mat">
+      <section>
+        <button @click="kembaliDetail()" class="text-sm text-slate-500 hover:text-indigo-600">← <span x-text="kelas.nama"></span></button>
+        <h1 class="mt-2 text-2xl font-extrabold" x-text="mat.id ? 'Edit materi' : 'Materi baru'"></h1>
+
+        <div class="mt-4 kartu p-5 grid sm:grid-cols-6 gap-4">
+          <label class="sm:col-span-4 text-sm font-semibold">Judul materi<input x-model="mat.judul" class="inp mt-1" placeholder="Bab 1 — Pengenalan"></label>
+          <label class="sm:col-span-2 text-sm font-semibold">Status
+            <select x-model="mat.status" class="inp mt-1"><option value="draft">Draf (belum terlihat)</option><option value="terbit">Terbit (terlihat murid)</option></select></label>
+          <label class="sm:col-span-6 text-sm font-semibold">Ringkasan <span class="font-normal text-slate-400">(opsional, tampil di daftar materi murid)</span><textarea x-model="mat.ringkasan" rows="2" class="inp mt-1" placeholder="Ringkasan singkat isi materi ini."></textarea></label>
+        </div>
+
+        <div class="mt-6 flex items-center justify-between gap-2 flex-wrap">
+          <p class="font-bold">Isi materi (<span x-text="mat.bagian.length"></span> bagian)</p>
+          <p class="text-xs text-slate-500">Susun bagian teks/gambar dan link sesuai urutan belajar. Gunakan ▲▼ untuk mengatur urutan.</p>
+        </div>
+
+        <div class="mt-3 space-y-4">
+          <template x-for="(b,i) in mat.bagian" :key="b.id">
+            <div class="kartu p-5" :class="b.tipe==='link' && 'border-l-4 border-l-sky-400'">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="w-8 h-8 rounded-lg grid place-items-center font-bold text-sm" :class="b.tipe==='link' ? 'bg-sky-50 text-sky-700' : 'bg-amber-50 text-amber-700'" x-text="i+1"></span>
+                <span class="text-sm font-bold" x-text="b.tipe==='link' ? '🔗 Link' : '📝 Teks & gambar'"></span>
+                <div class="ml-auto flex gap-1 text-slate-400">
+                  <button @click="geserBagian(i,-1)" :disabled="i===0" class="px-2 hover:text-slate-700 disabled:opacity-30" title="Naik">▲</button>
+                  <button @click="geserBagian(i,1)" :disabled="i===mat.bagian.length-1" class="px-2 hover:text-slate-700 disabled:opacity-30" title="Turun">▼</button>
+                  <button @click="mat.bagian.splice(i,1)" class="px-2 hover:text-rose-600" title="Hapus bagian">✕</button>
+                </div>
+              </div>
+              <template x-if="b.tipe==='teks'">
+                <div>
+                  <input x-model="b.judul" class="inp mt-3 font-semibold" placeholder="Subjudul (opsional), mis. 1. Pengertian">
+                  <textarea x-model="b.teks" rows="5" class="inp mt-2" placeholder="Tulis penjelasan materi…"></textarea>
+                  <div class="mt-2 flex items-center gap-3">
+                    <template x-if="b.gambar"><div class="relative"><img :src="b.gambar" class="max-h-48 rounded-lg border"><button @click="b.gambar=''" class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-rose-500 text-white text-xs">✕</button></div></template>
+                    <label class="text-xs font-semibold text-indigo-600 cursor-pointer hover:underline"><span x-text="b.gambar?'Ganti gambar':'+ Tambah gambar'"></span><input type="file" accept="image/*" class="hidden" @change="pasangGambar(b,$event)"></label>
+                  </div>
+                </div>
+              </template>
+              <template x-if="b.tipe==='link'">
+                <div class="mt-3 grid sm:grid-cols-5 gap-3">
+                  <label class="sm:col-span-3 text-xs font-semibold text-slate-600">Alamat link (URL)
+                    <input x-model="b.url" @blur="b.url = rapikanUrl(b.url)" class="inp mt-1 font-mono text-sm" placeholder="https://docs.google.com/spreadsheets/d/…"></label>
+                  <label class="sm:col-span-2 text-xs font-semibold text-slate-600">Nama tombol
+                    <input x-model="b.label" class="inp mt-1" :placeholder="b.url ? 'Buka ' + jenisLink(b.url).nama : 'Lembar kerja'"></label>
+                  <label class="sm:col-span-5 text-xs font-semibold text-slate-600">Keterangan <span class="font-normal">(opsional)</span>
+                    <input x-model="b.teks" class="inp mt-1" placeholder="Kerjakan lembar kerja ini lalu kumpulkan minggu depan."></label>
+                  <div x-show="b.url" class="sm:col-span-5 flex items-center gap-3 flex-wrap">
+                    <span class="text-xs font-bold rounded-full px-3 py-1" :class="jenisLink(b.url).warna" x-text="jenisLink(b.url).ikon + ' ' + jenisLink(b.url).nama"></span>
+                    <a x-show="urlAman(b.url)" :href="urlAman(b.url)" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-indigo-600 hover:underline">Coba buka ↗</a>
+                    <span x-show="!urlAman(b.url)" class="text-xs font-semibold text-rose-600">Alamat link tidak valid — harus diawali https://</span>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </template>
+        </div>
+
+        <div class="mt-4 grid sm:grid-cols-2 gap-2">
+          <button @click="tambahBagian('teks')" class="btn btn-g justify-center border-dashed">+ Teks & gambar</button>
+          <button @click="tambahBagian('link')" class="btn btn-g justify-center border-dashed">+ Link (Google Sheet, Canva, Lumi, YouTube…)</button>
+        </div>
+        <div class="mt-3 rounded-xl bg-sky-50 text-sky-800 text-xs p-3">💡 Pastikan link sudah dibagikan sebagai <b>"Siapa saja yang memiliki link dapat melihat"</b> (Google Drive / Sheet / Docs) atau <b>"Bagikan → Link publik"</b> (Canva, Lumi) agar murid bisa membukanya tanpa minta izin.</div>
+
+        <div class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 z-20">
+          <div class="max-w-5xl mx-auto px-4 py-3 flex items-center gap-2">
+            <button x-show="mat.id" @click="hapusMateri()" class="btn btn-d">Hapus materi</button>
+            <span class="ml-auto"></span>
+            <button @click="kembaliDetail()" class="btn btn-g">Batal</button>
+            <button @click="simpanMateri()" :disabled="sibuk" class="btn btn-p" x-text="sibuk?'Menyimpan…':'Simpan materi'"></button>
+          </div>
+        </div>
+      </section>
+    </template>
+
+    <!-- ---------- HASIL ---------- -->
+    <template x-if="page==='hasil' && hs.u">
+      <section>
+        <button @click="kembaliDetail()" class="text-sm text-slate-500 hover:text-indigo-600">← <span x-text="kelas.nama"></span></button>
+        <div class="mt-2 flex items-start justify-between gap-3 flex-wrap">
+          <div><h1 class="text-2xl font-extrabold" x-text="hs.u.judul"></h1>
+            <p class="text-sm text-slate-500"><span x-text="hs.u.soal.length"></span> soal · <span x-text="hs.u.durasi"></span> menit · <span class="font-semibold" x-text="labelStatus(hs.u.status)"></span></p></div>
+          <div class="flex gap-2 flex-wrap">
+            <button @click="muatHasil()" class="btn btn-g">↻ Muat ulang</button>
+            <button @click="unduhCsv()" class="btn btn-g">Unduh Excel (CSV)</button>
+            <button @click="terbitkanNilai()" :disabled="sibuk" class="btn btn-p" x-text="hs.u.nilaiTerbit?'Perbarui nilai murid':'Bagikan nilai ke murid'"></button>
+          </div>
+        </div>
+
+        <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <template x-for="r in ringkasan()">
+            <div class="kartu p-4"><p class="text-xs text-slate-500" x-text="r[0]"></p><p class="text-2xl font-extrabold mt-1" x-text="r[1]"></p></div>
+          </template>
+        </div>
+        <p x-show="hs.u.nilaiTerbit" class="mt-3 text-xs text-sky-700 bg-sky-50 rounded-xl px-3 py-2">Murid dapat melihat nilainya. Setelah menilai esai, klik <b>Perbarui nilai murid</b>.</p>
+
+        <!-- Pantauan langsung: murid yang keluar dari layar ujian -->
+        <div class="mt-4 kartu p-4 border-l-4" :class="hs.alarm ? 'border-rose-500 bg-rose-50/60' : 'border-indigo-400'">
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <div class="flex items-center gap-2">
+              <span class="relative flex h-3 w-3"><span x-show="hs.u.status==='terbit' && !hs.jeda" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span><span class="relative inline-flex rounded-full h-3 w-3" :class="hs.u.status==='terbit' ? 'bg-rose-500' : 'bg-slate-300'"></span></span>
+              <h2 class="font-extrabold">Pantau langsung</h2>
+              <span class="text-xs text-slate-500" x-text="hs.u.status!=='terbit' ? 'ujian tidak sedang terbit' : hs.jeda ? 'dijeda (20 menit tanpa perubahan) — klik ↻ Muat ulang untuk lanjut' : 'diperbarui otomatis tiap ' + detikPantau() + ' detik · ' + (hs.cek || '…')"></span>
+            </div>
+            <div class="flex gap-2 flex-wrap">
+              <button @click="hs.bunyi=!hs.bunyi; if(hs.bunyi) bip()" class="btn btn-g text-xs" x-text="hs.bunyi ? '🔊 Bunyi: nyala' : '🔇 Bunyi: mati'"></button>
+              <button x-show="izinNotif()!=='granted' && izinNotif()!=='tidak'" @click="mintaNotif()" class="btn btn-g text-xs">🔔 Aktifkan notifikasi</button>
+              <span x-show="izinNotif()==='granted'" class="text-xs font-semibold text-emerald-700 bg-emerald-50 rounded-full px-3 py-1.5">🔔 Notifikasi aktif</span>
+            </div>
+          </div>
+          <div x-show="hs.alarm" class="mt-3 rounded-xl bg-rose-600 text-white px-4 py-3 flex items-center justify-between gap-3">
+            <p class="font-bold text-sm" x-text="hs.alarm"></p>
+            <button @click="hs.alarm=''" class="text-xs font-semibold bg-white/20 hover:bg-white/30 rounded-lg px-3 py-1">Oke</button>
+          </div>
+          <template x-if="!hs.feed.length">
+            <p class="mt-3 text-sm text-slate-500">Belum ada murid yang keluar dari layar ujian. Jika ada yang pindah aplikasi, membuka tab lain, atau keluar dari layar penuh, namanya langsung muncul di sini.</p>
+          </template>
+          <ul x-show="hs.feed.length" class="mt-3 space-y-1.5 max-h-56 overflow-y-auto pr-1">
+            <template x-for="f in hs.feed" :key="f.k">
+              <li class="flex items-center gap-3 text-sm rounded-lg px-3 py-2" :class="f.baru ? 'bg-rose-100' : 'bg-slate-50'">
+                <span class="font-mono text-xs text-slate-500 w-16 shrink-0" x-text="f.jam"></span>
+                <span class="font-semibold" x-text="f.nama"></span>
+                <span class="text-rose-700" x-text="'keluar layar — ke-' + f.n + (hs.u.batasKeluar ? ' dari batas ' + hs.u.batasKeluar : '')"></span>
+                <span x-show="f.stop" class="ml-auto text-[11px] font-bold rounded-full px-2 py-0.5 bg-rose-600 text-white">⛔ dihentikan otomatis</span>
+              </li>
+            </template>
+          </ul>
+        </div>
+
+        <!-- saring daftar: mengerjakan / selesai / keluar otomatis / belum mengerjakan (ikut diperbarui otomatis) -->
+        <div class="mt-4 flex gap-2 flex-wrap" >
+          <template x-for="s in SARING" :key="s[0]">
+            <button @click="hs.saring=s[0]" class="text-sm font-semibold rounded-full px-3.5 py-1.5 border transition"
+              :class="(hs.saring||'semua')===s[0] ? s[2] + ' text-white border-transparent shadow-sm' : 'bg-white border-slate-200 text-slate-600 hover:border-indigo-300'">
+              <span x-text="s[1]"></span> <span class="ml-1 rounded-full px-1.5 text-xs" :class="(hs.saring||'semua')===s[0] ? 'bg-white/25' : 'bg-slate-100'" x-text="jumlahSaring()[s[0]]"></span>
+            </button>
+          </template>
+        </div>
+
+        <div class="mt-3 kartu overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="text-left text-xs text-slate-500 uppercase"><tr class="border-b border-slate-100">
+              <th class="px-4 py-3">Nama</th><th class="px-4 py-3">Status</th><th class="px-4 py-3">Benar</th><th class="px-4 py-3">Esai</th><th class="px-4 py-3">Nilai</th><th class="px-4 py-3"></th></tr></thead>
+            <tbody>
+              <template x-for="b in barisHasil()" :key="b.m._id">
+                <tr class="border-b border-slate-50" :class="baruKeluar(b.h) ? 'bg-rose-50' : 'hover:bg-slate-50/60'">
+                  <td class="px-4 py-2.5 font-medium" x-text="b.m.nama"></td>
+                  <td class="px-4 py-2.5"><span class="text-[11px] font-bold rounded-full px-2 py-0.5" :class="b.warna" x-text="b.status"></span>
+                    <span x-show="b.h && b.h.keluar" class="ml-1 text-[11px] font-bold rounded-full px-2 py-0.5 bg-rose-100 text-rose-700" :title="'Keluar dari halaman ujian ' + (b.h && b.h.keluar) + ' kali'" x-text="'⚠ keluar ' + (b.h && b.h.keluar) + '×'"></span></td>
+                  <td class="px-4 py-2.5" x-text="b.h ? b.n.benar+' / '+b.n.otomatis : '—'"></td>
+                  <td class="px-4 py-2.5" x-text="b.h && b.n.adaEsai ? (b.n.esaiDinilai ? b.n.esai : 'belum dinilai') : '—'"></td>
+                  <td class="px-4 py-2.5 font-extrabold" x-text="b.h ? b.n.nilai : '—'"></td>
+                  <td class="px-4 py-2.5 text-right whitespace-nowrap">
+                    <button x-show="b.h" @click="lihat(b)" class="text-xs font-semibold text-indigo-600 hover:underline">Lihat jawaban</button>
+                    <button x-show="b.h" @click="resetHasil(b)" class="ml-3 text-xs text-rose-500 hover:underline">Ulang</button>
+                  </td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+          <p x-show="!murid.length" class="p-6 text-sm text-slate-500 text-center">Belum ada murid di kelas ini.</p>
+          <p x-show="murid.length && !barisHasil().length" class="p-6 text-sm text-slate-500 text-center">Tidak ada murid di kelompok ini.</p>
+        </div>
+        <p class="mt-2 text-xs text-slate-400" x-text="'Daftar diperbarui otomatis tiap ' + detikPantau() + ' detik selama ujian terbit dan halaman ini terbuka.'"></p>
+      </section>
+    </template>
+  </main>
+</div>
+</template>
+
+<!-- ===================== MODAL ===================== -->
+<!-- kelas -->
+<div x-show="fKelas.buka" class="fixed inset-0 z-50 bg-slate-900/40 grid place-items-center p-4" @keydown.escape.window="fKelas.buka=false">
+  <form @submit.prevent="simpanKelas()" @click.outside="fKelas.buka=false" class="w-full max-w-sm bg-white rounded-2xl p-6 shadow-xl">
+    <p class="font-extrabold text-lg" x-text="fKelas.id?'Ubah nama kelas':'Kelas baru'"></p>
+    <input x-model="fKelas.nama" class="inp mt-4" placeholder="Matematika SMP 8" required maxlength="80">
+    <div class="mt-5 flex justify-end gap-2"><button type="button" @click="fKelas.buka=false" class="btn btn-g">Batal</button><button :disabled="sibuk" class="btn btn-p">Simpan</button></div>
+  </form>
+</div>
+
+<!-- tambah game -->
+<div x-show="fGame.buka" class="fixed inset-0 z-50 bg-slate-900/40 grid place-items-center p-4" @keydown.escape.window="fGame.buka=false">
+  <form @submit.prevent="simpanGame()" @click.outside="fGame.buka=false" class="w-full max-w-sm bg-white rounded-2xl p-6 shadow-xl">
+    <p class="font-extrabold text-lg">Tambah game</p>
+    <label class="mt-4 block text-sm font-semibold">Nama game<input x-model="fGame.judul" class="inp mt-1 font-normal" required maxlength="80"></label>
+    <label class="mt-3 block text-sm font-semibold">Link dari Admin<input x-model="fGame.url" class="inp mt-1 font-normal" required maxlength="1000" placeholder="https://…"></label>
+    <p x-show="fGame.err" class="mt-3 text-sm bg-rose-50 text-rose-700 rounded-xl px-3 py-2" x-text="fGame.err"></p>
+    <div class="mt-5 flex justify-end gap-2"><button type="button" @click="fGame.buka=false" class="btn btn-g">Batal</button><button :disabled="sibuk" class="btn btn-p">Simpan</button></div>
+  </form>
+</div>
+
+<!-- salin ujian ke kelas lain -->
+<div x-show="salinU.buka" class="fixed inset-0 z-50 bg-slate-900/40 grid place-items-center p-4" @keydown.escape.window="salinU.buka=false">
+  <div @click.outside="salinU.buka=false" class="w-full max-w-md bg-white rounded-2xl p-6 shadow-xl max-h-[92vh] overflow-y-auto">
+    <p class="font-extrabold text-lg" x-text="salinU.jenis==='materi' ? '⧉ Salin materi ke kelas lain' : '⧉ Salin ujian ke kelas lain'"></p>
+    <p x-show="salinU.jenis!=='materi'" class="text-sm text-slate-500 mt-1">Soal, gambar & kunci jawaban yang sama dipakai di kelas lain (mis. 7A dan 7B). Salinan disimpan sebagai <b>Draf</b> — terbitkan di masing-masing kelas. Nilai tiap kelas terpisah.</p>
+    <p x-show="salinU.jenis==='materi'" class="text-sm text-slate-500 mt-1">Isi, gambar & link materi yang sama dipakai di kelas lain (mis. 7A dan 7B). Salinan disimpan sebagai <b>Draf</b> — terbitkan di masing-masing kelas.</p>
+    <p class="mt-3 text-sm font-semibold" x-text="salinU.u && salinU.u.judul"></p>
+    <div class="mt-3 space-y-2">
+      <template x-for="k in kelasList.filter(k => kelas && k._id !== kelas._id)" :key="k._id">
+        <label class="flex items-center gap-3 rounded-xl border border-slate-200 px-3 py-2.5 cursor-pointer hover:bg-slate-50">
+          <input type="checkbox" :value="k._id" x-model="salinU.pilih" class="w-4 h-4 accent-indigo-600">
+          <span class="font-medium" x-text="k.nama"></span><span class="ml-auto font-mono text-xs text-slate-400" x-text="k._id"></span>
+        </label>
+      </template>
+      <p x-show="!kelasList.filter(k => kelas && k._id !== kelas._id).length" class="text-sm text-slate-500 bg-slate-50 rounded-xl p-3">Belum ada kelas lain. Buat sekaligus di bawah ini.</p>
+    </div>
+    <label class="mt-4 block text-sm font-semibold">Buat kelas baru sekaligus <span class="font-normal text-slate-400">(opsional, satu nama per baris)</span>
+      <textarea x-model="salinU.baru" rows="2" class="inp mt-1" placeholder="Kelas 7B&#10;Kelas 7C"></textarea></label>
+    <div class="mt-5 flex justify-end gap-2"><button @click="salinU.buka=false" class="btn btn-g">Batal</button><button @click="salinKeKelas()" :disabled="sibuk" class="btn btn-p" x-text="sibuk ? 'Menyalin…' : 'Salin'"></button></div>
+  </div>
+</div>
+
+<!-- impor teks -->
+<div x-show="impor.buka" class="fixed inset-0 z-50 bg-slate-900/40 grid place-items-center p-4" @keydown.escape.window="impor.buka=false">
+  <div class="w-full max-w-2xl bg-white rounded-2xl p-6 shadow-xl max-h-[92vh] overflow-y-auto">
+    <p class="font-extrabold text-lg">Impor soal dari teks</p>
+    <p class="text-sm text-slate-500 mt-1">Salin soal dari Word / Google Docs lalu tempel di sini. Format:</p>
+    <pre class="mt-2 text-xs bg-slate-50 rounded-xl p-3 leading-relaxed whitespace-pre-wrap">1. Ibu kota Indonesia adalah ...
+A. Bandung
+B. Jakarta
+C. Surabaya
+Kunci: B
+
+2. 5 + 7 = ...
+Kunci: 12          ← tanpa pilihan = isian singkat
+
+3. Jelaskan proses fotosintesis!   ← tanpa kunci = esai</pre>
+    <textarea x-model="impor.teks" rows="10" class="inp mt-3 font-mono text-xs" placeholder="Tempel soal di sini…"></textarea>
+    <p class="mt-2 text-xs text-slate-500" x-show="impor.teks.trim()">Terbaca <b x-text="parseSoal(impor.teks).length"></b> soal. Soal ditambahkan di bawah soal yang sudah ada.</p>
+    <div class="mt-4 flex justify-end gap-2"><button @click="impor.buka=false" class="btn btn-g">Batal</button><button @click="terapkanImpor()" class="btn btn-p">Tambahkan soal</button></div>
+  </div>
+</div>
+
+<!-- jawaban murid -->
+<div x-show="lj.buka" class="fixed inset-0 z-50 bg-slate-900/40 grid place-items-center p-4" @keydown.escape.window="lj.buka=false">
+  <div class="w-full max-w-2xl bg-white rounded-2xl shadow-xl max-h-[92vh] flex flex-col" x-show="lj.b">
+    <div class="p-5 border-b border-slate-100"><p class="font-extrabold text-lg" x-text="lj.b && lj.b.m.nama"></p>
+      <p class="text-xs text-slate-500" x-text="lj.b && lj.b.h && ('Mulai '+fmtJam(lj.b.h.mulai)+(lj.b.h.selesaiPada?' · Dikumpulkan '+fmtJam(lj.b.h.selesaiPada):''))"></p></div>
+    <div class="p-5 overflow-y-auto space-y-4 flex-1">
+      <template x-for="(s,i) in (hs.u ? hs.u.soal : [])" :key="s.id">
+        <div class="rounded-xl border border-slate-100 p-4">
+          <p class="text-sm whitespace-pre-wrap"><b x-text="(i+1)+'. '"></b><span x-text="s.teks"></span></p>
+          <img x-show="s.gambar" :src="s.gambar" class="mt-2 max-h-32 rounded-lg">
+          <template x-if="s.tipe!=='esai'">
+            <p class="mt-2 text-sm" :class="benar(s, jwb(s)) ? 'text-emerald-700' : 'text-rose-600'">
+              <span x-text="benar(s, jwb(s)) ? '✔' : '✘'"></span> Jawaban: <b x-text="teksJawab(s, jwb(s))"></b>
+              <span x-show="!benar(s, jwb(s))" class="text-slate-500"> · Kunci: <b x-text="teksKunci(s)"></b></span></p>
+            <div x-show="s.tipe==='pg' && (gbrOpsi(s, jwb(s)) || gbrOpsi(s, hs.kunci[s.id]))" class="mt-1 flex gap-3 text-[11px] text-slate-500">
+              <figure x-show="gbrOpsi(s, jwb(s))"><img :src="gbrOpsi(s, jwb(s))" class="h-16 rounded border"><figcaption>Jawaban</figcaption></figure>
+              <figure x-show="!benar(s, jwb(s)) && gbrOpsi(s, hs.kunci[s.id])"><img :src="gbrOpsi(s, hs.kunci[s.id])" class="h-16 rounded border"><figcaption>Kunci</figcaption></figure>
+            </div>
+          </template>
+          <template x-if="s.tipe==='esai'">
+            <div class="mt-2"><p class="text-sm bg-slate-50 rounded-lg p-3 whitespace-pre-wrap" x-text="jwb(s) || '(kosong)'"></p>
+              <p x-show="hs.kunci[s.id]" class="mt-2 text-xs bg-emerald-50 text-emerald-800 rounded-lg p-3 whitespace-pre-wrap"><b>Pedoman:</b> <span x-text="hs.kunci[s.id]"></span></p>
+              <label class="mt-2 flex items-center gap-2 text-xs font-semibold">Poin <input type="number" min="0" :max="s.poin" x-model.number="lj.esai[s.id]" class="inp !w-20 !py-1"> / <span x-text="s.poin"></span></label></div>
+          </template>
+        </div>
+      </template>
+    </div>
+    <div class="p-4 border-t border-slate-100 flex justify-end gap-2"><button @click="lj.buka=false" class="btn btn-g">Tutup</button><button x-show="hs.u && hs.u.soal.some(s=>s.tipe==='esai')" @click="simpanEsai()" :disabled="sibuk" class="btn btn-p">Simpan nilai esai</button></div>
+  </div>
+</div>
+
+<!-- pengaturan logo -->
+<div x-show="atur.buka" class="fixed inset-0 z-50 bg-slate-900/40 grid place-items-center p-4" @keydown.escape.window="atur.buka=false">
+  <div class="w-full max-w-lg bg-white rounded-2xl p-6 shadow-xl max-h-[92vh] overflow-y-auto">
+    <p class="font-extrabold text-lg">⚙ Pengaturan</p>
+    <p class="mt-3 font-extrabold">🖼 Logo</p>
+    <p class="text-sm text-slate-500 mt-1">Logo tampil di halaman guru, halaman murid, dan ikon tab browser.</p>
+    <div class="mt-5 flex items-center gap-4">
+      <div class="w-28 h-28 shrink-0 rounded-2xl bg-slate-50 border border-slate-200 grid place-items-center overflow-hidden"><img :src="atur.logo || 'logo.svg'" class="w-24 h-24 object-contain" alt="Pratinjau logo"></div>
+      <div class="space-y-2 min-w-0">
+        <label class="btn btn-g cursor-pointer">📁 Pilih gambar logo<input type="file" accept="image/*" class="hidden" @change="pilihLogo($event)"></label>
+        <button x-show="atur.logo" @click="atur.logo=''" class="block text-xs font-semibold text-rose-600 hover:underline">Kembalikan logo bawaan</button>
+        <p class="text-xs text-slate-400">PNG, JPG, atau SVG. Paling bagus gambar persegi dengan latar transparan.</p>
+      </div>
+    </div>
+    <div class="mt-5 border-t border-slate-100 pt-4">
+      <p class="text-sm font-semibold">Belum punya logo? Pilih ikon</p>
+      <div class="mt-2 grid grid-cols-6 sm:grid-cols-9 gap-1.5">
+        <template x-for="ik in IKON_LOGO" :key="ik">
+          <button type="button" @click="pilihIkon(ik)" class="aspect-square rounded-xl border grid place-items-center hover:bg-indigo-50 hover:border-indigo-300"
+            :class="atur.ikon===ik ? 'border-indigo-500 ring-2 ring-indigo-200 bg-indigo-50' : 'border-slate-200'" :title="ik==='Aa' ? 'Huruf awal nama les' : 'Ikon ' + ik">
+            <span :class="ik==='Aa' ? 'text-sm font-extrabold text-indigo-700' : 'text-xl'" x-text="ik==='Aa' ? inisial() : ik"></span></button>
+        </template>
+      </div>
+      <p class="mt-3 text-xs font-semibold text-slate-500">Warna latar</p>
+      <div class="mt-1.5 flex flex-wrap gap-2">
+        <template x-for="(w,i) in WARNA_LOGO" :key="i">
+          <button type="button" @click="pilihIkon(null, i)" class="w-8 h-8 rounded-full" :style="`background:linear-gradient(135deg,${w[0]},${w[1]})`"
+            :class="atur.warna===i ? 'ring-2 ring-offset-2 ring-slate-700' : ''" :title="'Warna ' + (i+1)"></button>
+        </template>
+      </div>
+    </div>
+    <div class="mt-6 flex justify-end gap-2"><button @click="atur.buka=false" class="btn btn-g">Batal</button><button @click="simpanLogo()" :disabled="sibuk" class="btn btn-p" x-text="sibuk ? 'Menyimpan…' : 'Simpan logo'"></button></div>
+    <form x-show="!demo && !sheet" @submit.prevent="simpanSandi()" class="mt-6 border-t border-slate-200 pt-5">
+      <p class="font-extrabold">🔒 Ganti kata sandi</p>
+      <p class="text-sm text-slate-500 mt-1">Untuk akun <b x-text="sandi.email"></b>. Sebaiknya diganti setelah pertama kali masuk.</p>
+      <input type="email" :value="sandi.email" autocomplete="username" class="hidden" tabindex="-1" aria-hidden="true">
+      <div class="mt-3 space-y-3">
+        <div><label class="text-sm font-semibold" for="sandiLama">Kata sandi lama</label><input id="sandiLama" x-model="sandi.lama" type="password" autocomplete="current-password" required class="inp mt-1.5"></div>
+        <div><label class="text-sm font-semibold" for="sandiBaru">Kata sandi baru <span class="font-normal text-slate-400">(minimal 8 karakter)</span></label><input id="sandiBaru" x-model="sandi.baru" type="password" autocomplete="new-password" required minlength="8" maxlength="72" class="inp mt-1.5"></div>
+        <div><label class="text-sm font-semibold" for="sandiUlang">Ulangi kata sandi baru</label><input id="sandiUlang" x-model="sandi.ulang" type="password" autocomplete="new-password" required class="inp mt-1.5"></div>
+      </div>
+      <p x-show="sandi.err" class="mt-3 text-sm text-rose-600" x-text="sandi.err"></p>
+      <p x-show="sandi.ok" class="mt-3 text-sm text-emerald-700 font-semibold">✓ Kata sandi berhasil diganti. Pakai kata sandi baru saat masuk berikutnya.</p>
+      <div class="mt-4 flex justify-end"><button type="submit" :disabled="sandi.sibuk" class="btn btn-p" x-text="sandi.sibuk ? 'Menyimpan…' : 'Ganti kata sandi'"></button></div>
+    </form>
+  </div>
+</div>
+
+<div x-show="toastMsg" x-transition class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[60] bg-slate-900 text-white text-sm rounded-xl px-4 py-2.5 shadow-lg" x-text="toastMsg"></div>
+
+<script>
+const CFG = window.KELASKU_CONFIG || {};
+const acakId = n => KDB.idAcak(n);
+// Kenali jenis link materi dari alamatnya (untuk ikon & warna)
+function jenisLink(u) {
+  const s = String(u || '').toLowerCase(), J = (ikon, nama, warna) => ({ ikon, nama, warna });
+  if (/docs\.google\.com\/spreadsheets|sheets\.google/.test(s)) return J('📊', 'Google Sheet', 'bg-emerald-100 text-emerald-800');
+  if (/docs\.google\.com\/document/.test(s)) return J('📄', 'Google Docs', 'bg-blue-100 text-blue-800');
+  if (/docs\.google\.com\/presentation/.test(s)) return J('📽️', 'Google Slides', 'bg-amber-100 text-amber-800');
+  if (/docs\.google\.com\/forms|forms\.gle/.test(s)) return J('📝', 'Google Form', 'bg-violet-100 text-violet-800');
+  if (/drive\.google\.com/.test(s)) return J('📁', 'Google Drive', 'bg-sky-100 text-sky-800');
+  if (/canva\.(com|link)/.test(s)) return J('🎨', 'Canva', 'bg-cyan-100 text-cyan-800');
+  if (/lumi\.(education|ink)|lumi\b/.test(s)) return J('🧩', 'Lumi', 'bg-orange-100 text-orange-800');
+  if (/youtube\.com|youtu\.be/.test(s)) return J('▶️', 'YouTube', 'bg-rose-100 text-rose-800');
+  if (/wordwall\.net/.test(s)) return J('🎯', 'Wordwall', 'bg-fuchsia-100 text-fuchsia-800');
+  if (/quizizz\.com|wayground/.test(s)) return J('❓', 'Quizizz', 'bg-purple-100 text-purple-800');
+  if (/padlet\.com/.test(s)) return J('📌', 'Padlet', 'bg-pink-100 text-pink-800');
+  if (/liveworksheets/.test(s)) return J('✏️', 'Liveworksheets', 'bg-lime-100 text-lime-800');
+  if (/\.pdf($|\?)/.test(s)) return J('📕', 'PDF', 'bg-red-100 text-red-800');
+  return J('🔗', 'Link', 'bg-slate-100 text-slate-700');
+}
+const normTeks = s => String(s ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+const fmtJam = t => t ? new Date(t).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+
+function kompresGambar(file, maks = 900) {
+  return new Promise((ok, gagal) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const r = Math.min(1, maks / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', 0.72));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); gagal(new Error('Gambar tidak bisa dibaca')); };
+    img.src = url;
+  });
+}
+
+// logo: dikecilkan ke maks. 320 px, latar transparan tetap (PNG); bila terlalu besar pakai WebP
+function olahLogo(file) {
+  return new Promise((ok, gagal) => {
+    if (!/^image\//.test(file.type)) return gagal(new Error('Pilih file gambar (PNG, JPG, atau SVG)'));
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const w = img.naturalWidth || 320, h = img.naturalHeight || 320, r = Math.min(1, 320 / Math.max(w, h)), c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(w * r)); c.height = Math.max(1, Math.round(h * r));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      let d = c.toDataURL('image/png'); if (d.length > 250000) d = c.toDataURL('image/webp', 0.85);
+      if (d.length > 400000) return gagal(new Error('Gambar logo terlalu besar. Coba gambar yang lebih sederhana.'));
+      ok(d);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); gagal(new Error('Gambar tidak bisa dibaca')); };
+    img.src = url;
+  });
+}
+
+// ikon siap pakai untuk guru yang belum punya logo (digambar jadi PNG agar sama di semua HP)
+const IKON_LOGO = ['Aa', '📚', '✏️', '🎨', '🖌️', '🧮', '📐', '🔬', '🌍', '🎵', '💡', '⭐', '🎓', '🧠', '🚀', '🌱', '📝', '🏫'];
+const WARNA_LOGO = [['#4f46e5', '#9333ea'], ['#e11d48', '#f97316'], ['#059669', '#0d9488'], ['#0284c7', '#2563eb'], ['#d97706', '#ea580c'], ['#c026d3', '#db2777'], ['#334155', '#0f172a'], ['#65a30d', '#16a34a']];
+function buatIkonLogo(isi, warna, huruf) {
+  const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d');
+  const gr = x.createLinearGradient(0, 0, S, S); gr.addColorStop(0, warna[0]); gr.addColorStop(1, warna[1]);
+  x.fillStyle = gr; x.beginPath(); x.roundRect ? x.roundRect(0, 0, S, S, 60) : x.rect(0, 0, S, S); x.fill();
+  x.fillStyle = 'rgba(255,255,255,.12)'; x.beginPath(); x.arc(S * .85, S * .12, S * .38, 0, Math.PI * 2); x.fill();
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  if (huruf) { x.fillStyle = '#fff'; x.font = `800 ${isi.length > 1 ? 112 : 140}px 'Plus Jakarta Sans', 'Segoe UI', sans-serif`; x.fillText(isi, S / 2, S / 2 + 6); }
+  else { x.fillStyle = '#000'; x.font = "150px 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif"; x.fillText(isi, S / 2, S / 2 + 10); }
+  return c.toDataURL('image/png');
+}
+
+function guru() { return {
+  demo: KDB.demo, namaLes: CFG.namaLes || 'Kelasku', namaGuru: CFG.namaGuru || '', page: KDB.sesi() ? 'kelas' : 'login', logo: 'logo.svg', atur: { buka: false, logo: '', ikon: '', warna: 0 }, sandi: { email: '', lama: '', baru: '', ulang: '', err: '', ok: false, sibuk: false }, IKON_LOGO, WARNA_LOGO, sibuk: false, memuat: false, toastMsg: '', _toast: null,
+  lEmail: '', lPass: '', lErr: '',
+  kelasList: [], dash: { per: {}, aktif: [] }, kelas: null, salinU: { buka: false, u: null, pilih: [], baru: '' },
+  ab: { tgl: '', status: {}, catatan: '', semua: [], bulan: '', memuat: false, kotor: false }, tab: 'ujian', murid: [], ujianList: [], materiList: [], mat: null,
+  fKelas: { buka: false, id: null, nama: '' }, fMurid: '',
+  ed: null, impor: { buka: false, teks: '' },
+  hs: { u: null, kunci: {}, list: [], prev: null, feed: [], alarm: '', bunyi: true, cek: '', now: 0, notif: 0 }, _pantau: null,
+  lj: { buka: false, b: null, esai: {} },
+  gameList: [], memuatGame: false, fGame: { buka: false, judul: '', url: '', err: '' },
+
+  get email() { const s = KDB.sesi(); return s ? s.email : ''; },
+  sheet: KDB.sheet, lis: { status: '' }, kontak: String(CFG.kontakAdmin || '').replace(/\D/g, ''),
+  init() {
+    if (KDB.sheet) {
+      if (!KDB.skrip()) this.lErr = 'Alamat Sheet belum dikenali di perangkat ini. Buka lewat menu Kelasku di Google Sheet.';
+      else this.muatLisensi();
+    }
+    this.muatLogo(); if (this.page === 'kelas') this.muatKelas();
+  },
+  // ---------- langganan: nama les & masa berlaku dibaca dari lisensi di Sheet guru ----------
+  async muatLisensi() {
+    try {
+      const i = await KDB.info(); this.lis = i;
+      if (i.namaLes) { this.namaLes = i.namaLes; document.title = 'Kelasku — ' + i.namaLes; }
+      this.namaGuru = i.namaGuru || '';
+      if (i.kontak) this.kontak = String(i.kontak).replace(/\D/g, '');
+      if (i.sesiSalah && this.page !== 'login') { this.keluar(); this.lErr = KDB.pesanError(new Error('SESI_HABIS')); }
+      else if (['tidak-sah', 'tidak-ada', 'dicabut'].includes(i.status)) { clearInterval(this._pantau); this.page = 'login'; this.lErr = this.pesanLisensi().replace(/<[^>]+>/g, ''); }
+    } catch (e) { this.lis = { status: '' }; }
+  },
+  labelLisensi() {
+    const L = this.lis;
+    return { aktif: 'Aktif s.d. ' + this.tglLisensi(L.exp), tenggang: 'Masa tenggang', habis: 'Langganan habis', dicabut: 'Dinonaktifkan', 'tidak-sah': 'Lisensi tidak sah', 'tidak-ada': 'Belum ada lisensi' }[L.status] || '';
+  },
+  tglLisensi(s) { try { return new Date(s + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return s; } },
+  pesanLisensi() {
+    const L = this.lis, t = this.tglLisensi(L.exp);
+    if (L.status === 'aktif' && L.sisaHari <= 7) return `<b>Langganan berakhir ${L.sisaHari === 0 ? 'hari ini' : L.sisaHari + ' hari lagi'}</b> (${t}). Perpanjang agar ujian dan materi tetap bisa ditambah.`;
+    if (L.status === 'tenggang') return `<b>Langganan sudah berakhir ${t}.</b> Masa tenggang ${L.tenggangHari} hari: semua masih bisa dipakai. Setelah itu Kelasku menjadi <b>baca saja</b>.`;
+    if (L.status === 'habis') return `<b>Langganan habis sejak ${t}.</b> Data Anda aman dan masih bisa dilihat, tetapi belum bisa menambah/mengubah atau memulai ujian baru.`;
+    if (L.status === 'dicabut') return '<b>Lisensi dinonaktifkan admin.</b> Hubungi admin.';
+    if (L.status === 'tidak-sah' || L.status === 'tidak-ada') return '<b>Lisensi belum terpasang atau tidak sah.</b> Pasang dari Google Sheet: menu Kelasku → 1. Pasang / ganti lisensi.';
+    return '';
+  },
+
+  // ---------- pengaturan logo (disimpan di pengaturan/umum, dibaca juga oleh halaman murid) ----------
+  async muatLogo() { try { const p = await KDB.get('pengaturan/umum'); this.pasangLogo(p && p.logo); } catch (e) { /* tetap logo bawaan */ } },
+  pasangLogo(src) { this.logo = src || 'logo.svg'; const l = document.querySelector('link[rel=icon]'); if (l) { l.removeAttribute('type'); l.href = this.logo; } },
+  bukaAtur() { this.atur = { buka: true, logo: this.logo === 'logo.svg' ? '' : this.logo, ikon: '', warna: 0 }; this.sandi = { email: (KDB.sesi() || {}).email || '', lama: '', baru: '', ulang: '', err: '', ok: false, sibuk: false }; },
+  async simpanSandi() {
+    const S = this.sandi; S.err = ''; S.ok = false;
+    if (S.baru.length < 8) { S.err = 'Kata sandi baru minimal 8 karakter.'; return; }
+    if (S.baru !== S.ulang) { S.err = 'Ulangi kata sandi baru: isinya belum sama.'; return; }
+    if (S.baru === S.lama) { S.err = 'Kata sandi baru harus berbeda dari yang lama.'; return; }
+    S.sibuk = true;
+    try { await KDB.gantiSandi(S.lama, S.baru); S.lama = S.baru = S.ulang = ''; S.ok = true; this.toast('Kata sandi diganti'); }
+    catch (e) { S.err = KDB.pesanError(e); } finally { S.sibuk = false; }
+  },
+  inisial() { return (this.namaLes || 'K').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase(); },
+  pilihIkon(ikon, warna) { if (ikon != null) this.atur.ikon = ikon; if (warna != null) this.atur.warna = warna; if (!this.atur.ikon) this.atur.ikon = 'Aa';
+    this.atur.logo = buatIkonLogo(this.atur.ikon === 'Aa' ? this.inisial() : this.atur.ikon, WARNA_LOGO[this.atur.warna], this.atur.ikon === 'Aa'); },
+  async pilihLogo(ev) { const f = ev.target.files[0]; ev.target.value = ''; if (!f) return; try { this.atur.logo = await olahLogo(f); } catch (e) { this.toast(e.message); } },
+  async simpanLogo() {
+    this.sibuk = true;
+    try { await KDB.set('pengaturan/umum', { logo: this.atur.logo || '' }); this.pasangLogo(this.atur.logo); this.atur.buka = false; this.toast(this.atur.logo ? 'Logo disimpan — tampil juga di halaman murid' : 'Kembali ke logo bawaan'); }
+    catch (e) { this.gagal(e); } finally { this.sibuk = false; }
+  },
+  toast(m) { this.toastMsg = m; clearTimeout(this._toast); this._toast = setTimeout(() => this.toastMsg = '', 3200); },
+  gagal(e) { console.error(e); this.toast(KDB.pesanError(e)); if (/TOKEN_EXPIRED|INVALID_REFRESH|SESI_HABIS/.test(String(e.message))) this.keluar(); if (/LISENSI_HABIS/.test(String(e.message)) && KDB.sheet) this.muatLisensi(); },
+  linkMurid(k) { return new URL('./?k=' + k + (KDB.sheet ? '&s=' + KDB.skrip() : ''), location.href).href; },
+  async salin(t) { try { await navigator.clipboard.writeText(t); this.toast('Link disalin'); } catch (e) { prompt('Salin link ini:', t); } },
+  labelStatus: s => ({ draft: 'Draf', terbit: 'Terbit', ditutup: 'Ditutup' })[s] || s,
+  warnaStatus: s => ({ draft: 'bg-slate-100 text-slate-600', terbit: 'bg-emerald-100 text-emerald-700', ditutup: 'bg-amber-100 text-amber-700' })[s],
+  fmtJam,
+
+  // ---------- login ----------
+  async masuk() {
+    this.sibuk = true; this.lErr = '';
+    try { await KDB.masuk(this.lEmail.trim(), this.lPass); this.page = 'kelas'; this.muatKelas(); }
+    catch (e) { this.lErr = KDB.pesanError(e); } finally { this.sibuk = false; }
+  },
+  keluar() { KDB.keluar(); clearInterval(this._pantau); this.page = 'login'; this.lPass = ''; },
+
+  // ---------- kelas ----------
+  async muatKelas() {
+    this.memuat = true;
+    try { this.kelasList = (await KDB.list('kelas')).sort((a, b) => a.nama.localeCompare(b.nama)); }
+    catch (e) { this.gagal(e); } finally { this.memuat = false; }
+    this.muatRingkas();
+  },
+  // ringkasan dasbor: jumlah murid & ujian per kelas (tanpa mengunduh isi soal)
+  async muatRingkas() {
+    try {
+      const [U, M] = await Promise.all([
+        KDB.list('ujian', ['kelasId', 'judul', 'status', 'durasi', 'dibuat']),
+        Promise.all(this.kelasList.map(k => KDB.list(`kelas/${k._id}/murid`, ['nama']).then(L => [k._id, L.length]).catch(() => [k._id, 0])))
+      ]);
+      const per = {}; this.kelasList.forEach(k => per[k._id] = { murid: 0, ujian: 0, terbit: 0 });
+      M.forEach(([id, n]) => { if (per[id]) per[id].murid = n; });
+      U.forEach(u => { const p = per[u.kelasId]; if (!p) return; p.ujian++; if (u.status === 'terbit') p.terbit++; });
+      this.dash = { per, aktif: U.filter(u => u.status === 'terbit' && per[u.kelasId]).sort((a, b) => String(b.dibuat).localeCompare(String(a.dibuat))) };
+    } catch (e) { /* ringkasan hanya hiasan; abaikan galat */ }
+  },
+  totalDash(f) { return Object.values(this.dash.per).reduce((a, p) => a + p[f], 0); },
+  sapaan() { const j = new Date().getHours(); return j < 11 ? 'Selamat pagi' : j < 15 ? 'Selamat siang' : j < 18 ? 'Selamat sore' : 'Selamat malam'; },
+  tanggalHariIni() { return new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); },
+  namaKelas(id) { const k = this.kelasList.find(x => x._id === id); return k ? k.nama : ''; },
+  bukaKelasId(id) { const k = this.kelasList.find(x => x._id === id); if (k) this.bukaKelas(k); },
+  keKelas() { if (this.page === 'login') return; clearInterval(this._pantau); this.page = 'kelas'; this.kelas = null; this.muatKelas(); },
+  async simpanKelas() {
+    const nama = this.fKelas.nama.trim(); if (!nama) return;
+    this.sibuk = true;
+    try {
+      if (this.fKelas.id) { await KDB.update('kelas/' + this.fKelas.id, { nama }); if (this.kelas) this.kelas.nama = nama; }
+      else {
+        let id; do { id = acakId(6); } while (await KDB.get('kelas/' + id));
+        await KDB.create('kelas/' + id, { nama, dibuat: new Date() });
+        this.fKelas.buka = false; await this.bukaKelas({ _id: id, nama });
+      }
+      this.fKelas.buka = false; this.toast('Kelas disimpan');
+    } catch (e) { this.gagal(e); } finally { this.sibuk = false; }
+  },
+  async bukaKelas(k) {
+    this.kelas = k; this.page = 'detail'; this.tab = 'ujian'; this.murid = []; this.ujianList = [];
+    await this.muatIsiKelas();
+  },
+  async muatIsiKelas() {
+    try {
+      const [m, u, mt] = await Promise.all([KDB.list(`kelas/${this.kelas._id}/murid`), KDB.query('ujian', [['kelasId', '==', this.kelas._id]]),
+        KDB.query('materi', [['kelasId', '==', this.kelas._id]]).catch(() => [])]);
+      this.murid = m.sort((a, b) => a.nama.localeCompare(b.nama, 'id'));
+      this.ujianList = u.sort((a, b) => String(b.dibuat).localeCompare(String(a.dibuat)));
+      this.materiList = mt.sort((a, b) => String(b.dibuat).localeCompare(String(a.dibuat)));
+    } catch (e) { this.gagal(e); }
+  },
+  kembaliDetail() { clearInterval(this._pantau); this.page = 'detail'; this.ed = null; this.mat = null; this.muatIsiKelas(); },
+  async hapusKelas() {
+    if (!confirm(`Hapus kelas "${this.kelas.nama}" beserta semua murid, ujian, materi, dan jawabannya? Tidak bisa dibatalkan.`)) return;
+    this.sibuk = true;
+    try {
+      const k = this.kelas._id, ops = this.murid.map(m => ({ del: `kelas/${k}/murid/${m._id}` }));
+      for (const u of this.ujianList) {
+        const h = await KDB.query('hasil', [['ujianId', '==', u._id]]);
+        h.forEach(x => ops.push({ del: 'hasil/' + x._id })); ops.push({ del: 'ujian/' + u._id }, { del: 'kunci/' + u._id });
+      }
+      (await KDB.list(`kelas/${k}/absen`, ['tanggal'])).forEach(a => ops.push({ del: `kelas/${k}/absen/${a._id}` }));
+      this.materiList.forEach(mt => ops.push({ del: 'materi/' + mt._id }));
+      ops.push({ del: 'kelas/' + k }); await KDB.batch(ops);
+      this.toast('Kelas dihapus'); this.keKelas();
+    } catch (e) { this.gagal(e); } finally { this.sibuk = false; }
+  },
+
+  // ---------- game interaktif (koleksi 'game' hanya terbaca guru, karena link-nya berlisensi) ----------
+  async bukaGame() {
+    if (['edit', 'materi'].includes(this.page) && !confirm('Tinggalkan halaman ini? Perubahan yang belum disimpan akan hilang.')) return;
+    clearInterval(this._pantau); this.page = 'game'; this.kelas = null; this.ed = null; this.mat = null; await this.muatGame();
+  },
+  async muatGame() {
+    this.memuatGame = true;
+    try { this.gameList = (await KDB.list('game')).filter(g => /^https:\/\//i.test(g.url)).sort((a, b) => a.judul.localeCompare(b.judul, 'id')); }
+    catch (e) { this.gagal(e); } finally { this.memuatGame = false; }
+  },
+  async simpanGame() {
+    const judul = this.fGame.judul.trim(), url = this.fGame.url.trim();
+    if (!/^https:\/\/[^\s]+$/i.test(url)) { this.fGame.err = 'Link harus diawali https:// dan tanpa spasi.'; return; }
+    this.sibuk = true;
+    try { await KDB.create('game/' + acakId(10), { judul, url, dibuat: new Date() }); this.fGame.buka = false; this.toast('Game ditambahkan'); await this.muatGame(); }
+    catch (e) { this.fGame.err = KDB.pesanError(e); } finally { this.sibuk = false; }
+  },
+  async hapusGame(g) {
+    if (!confirm(`Hapus "${g.judul}" dari menu Game? Lisensinya tetap berlaku, tetapi link-nya harus ditempel ulang bila ingin dipakai lagi.`)) return;
+    try { await KDB.del('game/' + g._id); this.toast('Game dihapus dari menu'); await this.muatGame(); } catch (e) { this.gagal(e); }
+  },
+
+  // ---------- murid ----------
+  async tambahMurid() {
+    const ada = new Set(this.murid.map(m => normTeks(m.nama)));
+    const nama = [...new Set(this.fMurid.split(/\r?\n/).map(s => s.replace(/^\s*\d+[.)]\s*/, '').replace(/\t.*/, '').trim()).filter(Boolean))].filter(n => !ada.has(normTeks(n)));
+    if (!nama.length) return this.toast('Tidak ada nama baru');
+    this.sibuk = true;
+    try {
+      await KDB.batch(nama.map(n => ({ set: `kelas/${this.kelas._id}/murid/${acakId(10)}`, data: { nama: n.slice(0, 80) } })));
+      this.fMurid = ''; this.toast(nama.length + ' murid ditambahkan'); await this.muatIsiKelas();
+    } catch (e) { this.gagal(e); } finally { this.sibuk = false; }
+  },
+  async ubahMurid(m) {
+    const n = prompt('Nama murid:', m.nama); if (!n || !n.trim() || n.trim() === m.nama) return;
+    try { await KDB.update(`kelas/${this.kelas._id}/murid/${m._id}`, { nama: n.trim().slice(0, 80) }); m.nama = n.trim(); } catch (e) { this.gagal(e); }
+  },
+  async hapusMurid(m) {
+    if (!confirm(`Hapus ${m.nama} dari kelas?`)) return;
+    try { await KDB.del(`kelas/${this.kelas._id}/murid/${m._id}`); this.murid = this.murid.filter(x => x !== m); } catch (e) { this.gagal(e); }
+  },
+
+  // ---------- editor ujian ----------
+  soalBaru(tipe) { return { id: acakId(8), tipe, teks: '', gambar: '', opsi: tipe === 'pg' ? ['', '', '', ''] : [], opsiGambar: [], kunci: tipe === 'pg' ? null : '', poin: tipe === 'esai' ? 10 : 1 }; },
+  ujianBaru() {
+    this.ed = { id: null, judul: '', durasi: 30, petunjuk: '', status: 'draft', acak: false, aman: true, batasKeluar: 3, nilaiTerbit: false, soal: [this.soalBaru('pg')] };
+    this.page = 'edit'; scrollTo(0, 0);
+  },
+  async editUjian(u) {
+    try {
+      const k = (await KDB.get('kunci/' + u._id)) || { kunci: {} };
+      this.ed = { id: u._id, judul: u.judul, durasi: u.durasi, petunjuk: u.petunjuk || '', status: u.status, acak: !!u.acak, aman: u.aman !== false, batasKeluar: u.batasKeluar ?? 3, nilaiTerbit: !!u.nilaiTerbit, dibuat: u.dibuat,
+        soal: (u.soal || []).map(s => ({ ...s, opsi: [...(s.opsi || [])], opsiGambar: [...(s.opsiGambar || [])], kunci: (k.kunci || {})[s.id] ?? (s.tipe === 'pg' ? null : '') })) };
+      this.page = 'edit'; scrollTo(0, 0);
+    } catch (e) { this.gagal(e); }
+  },
+  tambahSoal(t) { this.ed.soal.push(this.soalBaru(t)); this.$nextTick(() => scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })); },
+  ubahTipe(s) {
+    if (s.tipe === 'pg') { if (s.opsi.length < 2) s.opsi = ['', '', '', '']; s.kunci = null; s.poin = s.poin || 1; }
+    else { s.kunci = ''; if (s.tipe === 'esai' && s.poin < 2) s.poin = 10; }
+  },
+  hapusOpsi(s, j) { s.opsi.splice(j, 1); (s.opsiGambar || []).splice(j, 1); if (s.kunci === j) s.kunci = null; else if (s.kunci > j) s.kunci--; },
+  geser(i, d) { const a = this.ed.soal, [x] = a.splice(i, 1); a.splice(i + d, 0, x); },
+  async pasangGambar(s, ev) {
+    const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
+    try { s.gambar = await kompresGambar(f); } catch (e) { this.toast(e.message); }
+  },
+  async pasangGambarOpsi(s, j, ev) {
+    const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
+    try {
+      const g = await kompresGambar(f, 480);
+      if (!s.opsiGambar) s.opsiGambar = [];
+      while (s.opsiGambar.length < s.opsi.length) s.opsiGambar.push('');
+      s.opsiGambar[j] = g;
+    } catch (e) { this.toast(e.message); }
+  },
+  parseSoal(teks) { return this.parseBaris(String(teks).replace(/\r/g, '').split('\n').map(t => ({ t, img: [] }))).soal; },
+  // baris: [{t, img: [dataUrl]}] → { soal, kepala: {judul, durasi, petunjuk} }
+  // Format: "1. soal", "A. pilihan" (*A. = benar), "Kunci: B", "Poin: 2", "Pedoman: …" (esai), "# catatan" diabaikan.
+  parseBaris(lines) {
+    const out = [], kepala = {}; let cur = null;
+    const tutup = () => { if (cur && (cur.teks.trim() || cur.gambar)) out.push(cur); cur = null; };
+    for (const b of lines) {
+      for (const [bi, baris] of String(b.t || '').split('\n').entries()) {
+        const img = bi === 0 ? (b.img || []) : [];
+        let t = baris.trim(), m;
+        if (t.startsWith('#')) continue;
+        if (!t && !img.length) continue;
+        if (/^§NOMOR§/.test(t)) t = '1. ' + t.replace(/^§NOMOR§\s*/, '');
+        if (/^§HURUF§/.test(t)) t = 'ABCDEF'[cur ? cur.opsi.length : 0] + '. ' + t.replace(/^§HURUF§\s*/, '');
+        if (!cur && (m = t.match(/^(judul|durasi|petunjuk)\s*:\s*(.*)$/i))) { kepala[m[1].toLowerCase()] = m[2].trim(); continue; }
+        if (/^[IVX]{1,5}\.\s+\S/.test(t) && t === t.toUpperCase()) { tutup(); continue; }           // judul bagian, mis. "II. BENAR SALAH"
+        if ((m = t.match(/^(\d{1,3})\s*[.)]\s*(.*)$/))) { tutup(); cur = { teks: m[2], gambar: img[0] || '', opsi: [], opsiGambar: [], kunci: null, benar: null, poin: null, pedoman: '' }; continue; }
+        if (!cur) continue;
+        if ((m = t.match(/^(\*?)\s*([A-Fa-f])\s*[.)]\s*(.*)$/)) && cur.opsi.length === 'abcdef'.indexOf(m[2].toLowerCase())) {
+          if (m[1]) cur.benar = cur.opsi.length; cur.opsi.push(m[3]); cur.opsiGambar.push(img[0] || ''); continue;
+        }
+        if ((m = t.match(/^(kunci|jawaban|jawab)\s*[:=]\s*(.*)$/i))) { cur.kunci = m[2].trim(); continue; }
+        if ((m = t.match(/^(poin|skor|bobot)\s*[:=]\s*(\d+)/i))) { cur.poin = +m[2]; continue; }
+        if ((m = t.match(/^(pedoman|pedoman jawaban)\s*[:=]\s*(.*)$/i))) { cur.pedoman = m[2].trim(); continue; }
+        if (img.length) {   // gambar di baris sendiri
+          if (!cur.opsi.length) { if (!cur.gambar) cur.gambar = img[0]; }
+          else if (!cur.opsiGambar[cur.opsi.length - 1]) cur.opsiGambar[cur.opsi.length - 1] = img[0];
+        }
+        if (!t) continue;
+        if (cur.pedoman) cur.pedoman += '\n' + t;
+        else if (cur.opsi.length) cur.opsi[cur.opsi.length - 1] += ' ' + t; else cur.teks += '\n' + t;
+      }
+    }
+    tutup();
+    const soal = out.map(x => {
+      const s = this.soalBaru(x.opsi.length >= 2 ? 'pg' : (x.kunci ? 'isian' : 'esai'));
+      s.teks = x.teks.trim(); s.gambar = x.gambar || '';
+      if (s.tipe === 'pg') {
+        s.opsi = x.opsi.map(o => o.trim()); s.opsiGambar = x.opsiGambar.some(Boolean) ? x.opsiGambar : [];
+        const h = 'abcdef'.indexOf(String(x.kunci || '').trim().slice(0, 1).toLowerCase()); s.kunci = x.benar ?? (h >= 0 && h < s.opsi.length ? h : null);
+      }
+      else if (s.tipe === 'isian') s.kunci = x.kunci;
+      else s.kunci = x.pedoman || '';
+      if (x.poin != null) s.poin = x.poin;
+      return s;
+    });
+    return { soal, kepala };
+  },
+  // ---------- materi ----------
+  bagianBaru(tipe) { return { id: acakId(8), tipe, judul: '', teks: '', gambar: '', url: '', label: '' }; },
+  materiBaru() { this.mat = { id: null, judul: '', ringkasan: '', status: 'draft', bagian: [this.bagianBaru('teks'), this.bagianBaru('link')] }; this.page = 'materi'; scrollTo(0, 0); },
+  editMateri(mt) {
+    this.mat = { id: mt._id, judul: mt.judul, ringkasan: mt.ringkasan || '', status: mt.tampil ? 'terbit' : 'draft', dibuat: mt.dibuat,
+      bagian: (mt.bagian || []).map(b => ({ ...this.bagianBaru(b.tipe), ...b })) };
+    this.page = 'materi'; scrollTo(0, 0);
+  },
+  tambahBagian(t) { this.mat.bagian.push(this.bagianBaru(t)); this.$nextTick(() => scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })); },
+  geserBagian(i, d) { const a = this.mat.bagian, [x] = a.splice(i, 1); a.splice(i + d, 0, x); },
+  rapikanUrl(u) { u = String(u || '').trim(); if (u && !/^[a-z][a-z0-9+.-]*:/i.test(u) && /^[\w-]+(\.[\w-]+)+/.test(u)) u = 'https://' + u; return u; },
+  urlAman(u) { try { const x = new URL(this.rapikanUrl(u)); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch (e) { return ''; } },
+  jenisLink(u) { return jenisLink(u); },
+  linkMateri(mt) { return (mt.bagian || []).filter(b => b.tipe === 'link' && b.url); },
+  ringkasMateri(mt) {
+    const B = mt.bagian || [], L = B.filter(b => b.tipe === 'link').length, T = B.length - L, G = B.filter(b => b.gambar).length;
+    return [T && T + ' bagian teks', G && G + ' gambar', L && L + ' link'].filter(Boolean).join(' · ') || 'Kosong';
+  },
+  async simpanMateri() {
+    const M = this.mat;
+    if (!M.judul.trim()) return this.toast('Isi judul materi');
+    const bagian = [];
+    for (const [i, b] of M.bagian.entries()) {
+      if (b.tipe === 'link') {
+        if (!b.url.trim() && !b.label.trim() && !b.teks.trim()) continue;
+        const url = this.urlAman(b.url); if (!url) return this.toast(`Bagian ${i + 1}: alamat link tidak valid (harus diawali https://)`);
+        bagian.push({ id: b.id, tipe: 'link', url, label: b.label.trim().slice(0, 120), teks: b.teks.trim().slice(0, 500) });
+      } else {
+        if (!b.judul.trim() && !b.teks.trim() && !b.gambar) continue;
+        bagian.push({ id: b.id, tipe: 'teks', judul: b.judul.trim().slice(0, 200), teks: b.teks.trim(), gambar: b.gambar || '' });
+      }
+    }
+    if (!bagian.length) return this.toast('Isi minimal satu bagian (teks, gambar, atau link)');
+    const id = M.id || acakId(12), now = new Date().toISOString();
+    const data = { kelasId: this.kelas._id, judul: M.judul.trim(), ringkasan: M.ringkasan.trim(), status: M.status, tampil: M.status === 'terbit', bagian, dibuat: M.dibuat || now, diubah: now };
+    if (JSON.stringify(data).length > 950000) return this.toast('Materi terlalu besar (gambar terlalu banyak). Kurangi gambar atau pecah jadi 2 materi.');
+    this.sibuk = true;
+    try { await KDB.set('materi/' + id, data); this.toast('Materi disimpan' + (data.tampil ? ' — sudah terlihat murid' : ' (masih draf)')); this.kembaliDetail(); }
+    catch (e) { this.gagal(e); } finally { this.sibuk = false; }
+  },
+  async tampilMateri(mt, v) {
+    try { await KDB.update('materi/' + mt._id, { tampil: v, status: v ? 'terbit' : 'draft' }); mt.tampil = v; mt.status = v ? 'terbit' : 'draft';
+      this.toast(v ? 'Materi terbit — murid sudah bisa membuka' : 'Materi disembunyikan dari murid'); } catch (e) { this.gagal(e); }
+  },
+  async hapusMateri() {
+    if (!confirm('Hapus materi ini?')) return;
+    this.sibuk = true;
+    try { await KDB.del('materi/' + this.mat.id); this.toast('Materi dihapus'); this.kembaliDetail(); } catch (e) { this.gagal(e); } finally { this.sibuk = false; }
+  },
+
+  // ---------- salin ujian ke kelas lain ----------
+  async bukaSalin(u, jenis = 'ujian') {
+    if (!this.kelasList.length) { try { this.kelasList = (await KDB.list('kelas')).sort((a, b) => a.nama.localeCompare(b.nama)); } catch (e) {} }
+    this.salinU = { buka: true, u, pilih: [], baru: '', jenis };
+  },
+  async salinKeKelas() {
+    const S = this.salinU, baru = S.baru.split('\n').map(s => s.trim()).filter(Boolean);
+    if (!S.pilih.length && !baru.length) return this.toast('Pilih kelas tujuan atau tulis nama kelas baru');
+    this.sibuk = true;
+    try {
+      const tujuan = [...S.pilih];
+      for (const nama of baru) {
+        let id; do { id = acakId(6); } while (await KDB.get('kelas/' + id));
+        await KDB.create('kelas/' + id, { nama, dibuat: new Date() });
+        this.kelasList.push({ _id: id, nama }); tujuan.push(id);
+      }
+      const materi = S.jenis === 'materi';
+      const k = materi ? null : ((await KDB.get('kunci/' + S.u._id)) || { kunci: {} });
+      const asli = { ...S.u }; delete asli._id;
+      const now = new Date().toISOString(), ops = [];
+      for (const kid of tujuan) {
+        const id = acakId(12);
+        if (materi) { ops.push({ set: 'materi/' + id, data: { ...asli, kelasId: kid, status: 'draft', tampil: false, dibuat: now, diubah: now } }); continue; }
+        ops.push({ set: 'kunci/' + id, data: { kelasId: kid, kunci: k.kunci || {} } },
+                 { set: 'ujian/' + id, data: { ...asli, kelasId: kid, status: 'draft', tampil: false, nilaiTerbit: false, dibuat: now, diubah: now } });
+      }
+      await KDB.batch(ops);
+      this.kelasList.sort((a, b) => a.nama.localeCompare(b.nama));
+      this.salinU.buka = false;
+      this.toast(`${materi ? 'Materi' : 'Ujian'} disalin ke ${tujuan.length} kelas (sebagai Draf)` + (baru.length ? ` — ${baru.length} kelas baru dibuat. Isi nama muridnya di kelas tersebut.` : ''));
+    } catch (e) { this.gagal(e); } finally { this.sibuk = false; }
+  },
+
+  // ---------- absen ----------
+  hariIni() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); },
+  async bukaAbsen() {
+    this.tab = 'absen';
+    const t = this.hariIni();
+    this.ab = { tgl: t, status: {}, catatan: '', semua: [], bulan: t.slice(0, 7), memuat: true, kotor: false };
+    try { this.ab.semua = (await KDB.list(`kelas/${this.kelas._id}/absen`)).sort((a, b) => a._id.localeCompare(b._id)); }
+    catch (e) { this.gagal(e); } finally { this.ab.memuat = false; }
+    this.pilihTanggal(t);
+  },
+  pilihTanggal(t) {
+    if (!t) return;
+    const d = this.ab.semua.find(x => x._id === t);
+    this.ab.tgl = t; this.ab.status = d ? { ...(d.status || {}) } : {}; this.ab.catatan = d ? (d.catatan || '') : ''; this.ab.kotor = false;
+  },
+  tandai(m, s) { this.ab.status[m._id] = this.ab.status[m._id] === s ? undefined : s; this.ab.kotor = true; },
+  semuaHadir() { this.murid.forEach(m => { if (!this.ab.status[m._id]) this.ab.status[m._id] = 'H'; }); this.ab.kotor = true; },
+  hitungHari(st) { const c = { H: 0, S: 0, I: 0, A: 0 }; this.murid.forEach(m => { const v = (st || {})[m._id]; if (c[v] !== undefined) c[v]++; }); return c; },
+  async simpanAbsen() {
+    const status = {}; for (const [k, v] of Object.entries(this.ab.status)) if (v) status[k] = v;
+    if (!Object.keys(status).length) return this.toast('Tandai kehadiran minimal satu murid');
+    this.sibuk = true;
+    try {
+      const data = { tanggal: this.ab.tgl, status, catatan: this.ab.catatan.trim(), diubah: new Date().toISOString() };
+      await KDB.set(`kelas/${this.kelas._id}/absen/${this.ab.tgl}`, data);
+      const i = this.ab.semua.findIndex(x => x._id === this.ab.tgl), d = { ...data, _id: this.ab.tgl };
+      if (i >= 0) this.ab.semua.splice(i, 1, d); else { this.ab.semua.push(d); this.ab.semua.sort((a, b) => a._id.localeCompare(b._id)); }
+      this.ab.kotor = false; this.toast('Absen ' + this.fmtTgl(this.ab.tgl) + ' disimpan');
+    } catch (e) { this.gagal(e); } finally { this.sibuk = false; }
+  },
+  async hapusAbsen() {
+    if (!confirm('Hapus absen tanggal ' + this.fmtTgl(this.ab.tgl) + '?')) return;
+    try { await KDB.del(`kelas/${this.kelas._id}/absen/${this.ab.tgl}`); this.ab.semua = this.ab.semua.filter(x => x._id !== this.ab.tgl); this.pilihTanggal(this.ab.tgl); this.toast('Absen dihapus'); }
+    catch (e) { this.gagal(e); }
+  },
+  fmtTgl(t, pendek) { const [y, m, d] = t.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('id-ID', pendek ? { day: 'numeric', month: 'short' } : { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); },
+  bulanAbsen() { return [...new Set(this.ab.semua.map(x => x._id.slice(0, 7)))].sort().reverse(); },
+  fmtBulan(b) { if (!b) return 'Semua'; const [y, m] = b.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }); },
+  hariRekap() { return this.ab.semua.filter(x => !this.ab.bulan || x._id.startsWith(this.ab.bulan)); },
+  rekapAbsen() {
+    const H = this.hariRekap();
+    return this.murid.map(m => {
+      const c = { H: 0, S: 0, I: 0, A: 0 }; H.forEach(d => { const v = (d.status || {})[m._id]; if (c[v] !== undefined) c[v]++; });
+      const n = c.H + c.S + c.I + c.A;
+      return { m, ...c, persen: n ? Math.round(c.H / n * 100) : null };
+    });
+  },
+  unduhAbsen() {
+    const H = this.hariRekap(); if (!H.length) return this.toast('Belum ada absen pada periode ini');
+    const R = this.rekapAbsen();
+    const kepala = ['No', 'Nama', ...H.map(d => this.fmtTgl(d._id, true)), 'Hadir', 'Sakit', 'Izin', 'Alpa', '% Hadir'];
+    const rows = R.map((r, i) => [i + 1, r.m.nama, ...H.map(d => (d.status || {})[r.m._id] || ''), r.H, r.S, r.I, r.A, r.persen == null ? '' : r.persen]);
+    const jml = ['', 'Jumlah hadir', ...H.map(d => this.hitungHari(d.status).H), '', '', '', '', ''];
+    const judul = [`Absen ${this.kelas.nama} — ${this.fmtBulan(this.ab.bulan)}`], ket = ['Keterangan: H = Hadir, S = Sakit, I = Izin, A = Alpa'];
+    const lembar = [{ nama: 'Absen', baris: [judul, ket, [], kepala, ...rows, jml], tebal: [0, 3, rows.length + 4], beku: 4, lebar: [5, 28, ...H.map(() => 8), 7, 7, 7, 7, 9] }];
+    const cat = H.filter(d => d.catatan); if (cat.length) lembar.push({ nama: 'Catatan', baris: [['Tanggal', 'Catatan'], ...cat.map(d => [this.fmtTgl(d._id), d.catatan])], tebal: [0], lebar: [30, 80] });
+    KBERKAS.unduh(KBERKAS.buatXlsx(lembar), `Absen ${this.kelas.nama} - ${this.fmtBulan(this.ab.bulan)}.xlsx`);
+  },
+
+  // ---------- Word ----------
+  async keWord(E, kunci) {   // E: {judul, durasi, petunjuk, soal:[...]} ; kunci: {idSoal: nilai}
+    const B = [{ t: E.judul, gaya: 'judul' }];
+    B.push({ t: '# Ubah soal sesuka Anda lalu impor kembali di Kelasku (Edit soal → 📄 Impor Word). Baris yang diawali # diabaikan.', gaya: 'catatan' });
+    B.push({ t: '# Format: 1. soal · A. pilihan · Kunci: B · Poin: 2 · Pedoman: … (untuk esai) · Kunci tanpa pilihan = isian singkat · tanpa Kunci = esai.', gaya: 'catatan' });
+    B.push({ t: 'Judul: ' + E.judul }, { t: 'Durasi: ' + E.durasi });
+    if (E.petunjuk) B.push({ t: 'Petunjuk: ' + E.petunjuk.replace(/\n/g, ' ') });
+    B.push({ t: '' });
+    E.soal.forEach((s, i) => {
+      const baris = String(s.teks || '').split('\n');
+      B.push({ t: (i + 1) + '. ' + baris[0], gaya: 'tebal' }); baris.slice(1).forEach(t => B.push({ t, gaya: 'tebal' }));
+      if (s.gambar) B.push({ t: '', gambar: [s.gambar], lebar: 9 });
+      const k = kunci[s.id];
+      if (s.tipe === 'pg') {
+        s.opsi.forEach((o, j) => B.push({ t: 'ABCDEF'[j] + '. ' + (o || ''), gambar: (s.opsiGambar || [])[j] ? [s.opsiGambar[j]] : [], lebar: 4 }));
+        B.push({ t: 'Kunci: ' + ('ABCDEF'[k] || '') });
+      } else if (s.tipe === 'isian') B.push({ t: 'Kunci: ' + (k || '') });
+      else if (k) B.push({ t: 'Pedoman: ' + k });
+      B.push({ t: 'Poin: ' + s.poin }, { t: '' });
+    });
+    KBERKAS.unduh(await KBERKAS.buatDocx(B), `Soal - ${E.judul}.docx`);
+  },
+  async unduhWordUjian(u) {
+    try { const k = (await KDB.get('kunci/' + u._id)) || { kunci: {} }; await this.keWord(u, k.kunci || {}); }
+    catch (e) { this.gagal(e); }
+  },
+  async unduhWordEditor() {
+    const E = this.ed, kunci = {}; E.soal.forEach(s => kunci[s.id] = s.kunci);
+    try { await this.keWord({ ...E, judul: E.judul.trim() || 'Ujian baru' }, kunci); } catch (e) { this.gagal(e); }
+  },
+  async imporWord(ev) {
+    const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
+    if (!/\.docx$/i.test(f.name)) return this.toast('Pilih file Word berakhiran .docx (file .doc lama: buka di Word lalu Simpan Sebagai .docx).');
+    this.sibuk = true;
+    try {
+      const raw = await KBERKAS.bacaDocx(f);
+      const lines = [];
+      for (const r of raw) lines.push({ t: r.t, img: await Promise.all(r.img.map(b => kompresGambar(b, 700).catch(() => ''))) });
+      const { soal, kepala } = this.parseBaris(lines);
+      if (!soal.length) return this.toast('Tidak ada soal terbaca. Pastikan soal diawali nomor (1. 2. 3.) dan pilihan diawali A. B. C.');
+      const E = this.ed;
+      if (kepala.judul && !E.judul.trim()) E.judul = kepala.judul;
+      if (kepala.durasi && +kepala.durasi > 0) E.durasi = +kepala.durasi;
+      if (kepala.petunjuk && !E.petunjuk.trim()) E.petunjuk = kepala.petunjuk;
+      if (E.soal.length === 1 && !E.soal[0].teks.trim() && !E.soal[0].gambar) E.soal = [];
+      E.soal.push(...soal); this.impor.buka = false;
+      const tanpa = soal.filter(s => s.tipe === 'pg' && s.kunci === null).length;
+      this.toast(soal.length + ' soal dari Word ditambahkan' + (tanpa ? ` — ${tanpa} soal PG belum ada kuncinya` : ''));
+    } catch (e) { this.toast('Gagal membaca Word: ' + (e.message || e)); }
+    finally { this.sibuk = false; }
+  },
+  terapkanImpor() {
+    const L = this.parseSoal(this.impor.teks); if (!L.length) return this.toast('Tidak ada soal terbaca. Cek formatnya.');
+    if (this.ed.soal.length === 1 && !this.ed.soal[0].teks.trim()) this.ed.soal = [];
+    this.ed.soal.push(...L); this.impor.buka = false;
+    const tanpa = L.filter(s => s.tipe === 'pg' && s.kunci === null).length;
+    this.toast(L.length + ' soal ditambahkan' + (tanpa ? ` — ${tanpa} soal PG belum ada kuncinya` : ''));
+  },
+  async simpanUjian() {
+    const E = this.ed;
+    if (!E.judul.trim()) return this.toast('Isi judul ujian');
+    E.durasi = Math.round(+E.durasi); if (!(E.durasi >= 1 && E.durasi <= 600)) return this.toast('Durasi 1–600 menit');
+    if (!E.soal.length) return this.toast('Tambahkan minimal satu soal');
+    for (const [i, s] of E.soal.entries()) {
+      if (!s.teks.trim() && !s.gambar) return this.toast(`Soal ${i + 1} masih kosong`);
+      if (s.tipe === 'pg' && (s.opsi.length < 2 || s.opsi.some((o, j) => !o.trim() && !(s.opsiGambar || [])[j]))) return this.toast(`Soal ${i + 1}: isi semua pilihan — teks atau gambar (minimal 2)`);
+      if (s.tipe === 'pg' && s.kunci === null) return this.toast(`Soal ${i + 1}: tandai jawaban yang benar`);
+      if (s.tipe === 'isian' && !String(s.kunci).trim()) return this.toast(`Soal ${i + 1}: isi kunci jawaban`);
+    }
+    const id = E.id || acakId(12);
+    const soal = E.soal.map(s => {
+      const o = { id: s.id, tipe: s.tipe, teks: s.teks.trim(), gambar: s.gambar || '', opsi: s.tipe === 'pg' ? s.opsi.map(o => o.trim()) : [], poin: Math.max(0, Math.round(+s.poin || 0)) };
+      if (s.tipe === 'pg' && (s.opsiGambar || []).some(Boolean)) o.opsiGambar = s.opsi.map((_, j) => s.opsiGambar[j] || '');
+      return o;
+    });
+    const kunci = {}; E.soal.forEach(s => { if (s.tipe === 'pg') kunci[s.id] = s.kunci; else { const k = String(s.kunci ?? '').trim(); if (s.tipe === 'isian' || k) kunci[s.id] = k; } });
+    const data = { kelasId: this.kelas._id, judul: E.judul.trim(), petunjuk: E.petunjuk.trim(), durasi: E.durasi, status: E.status, tampil: E.status !== 'draft',
+      acak: !!E.acak, aman: !!E.aman, batasKeluar: Math.max(0, Math.min(20, Math.round(+E.batasKeluar || 0))), nilaiTerbit: !!E.nilaiTerbit, soal, dibuat: E.dibuat || new Date().toISOString(), diubah: new Date().toISOString() };
+    if (JSON.stringify(data).length > (KDB.sheet ? 2000000 : 950000)) return this.toast('Ujian terlalu besar (gambar terlalu banyak). Kurangi gambar atau pecah jadi 2 ujian.');
+    if (E.status === 'terbit' && !E.id && !this.cekKapasitas()) return;
+    this.sibuk = true;
+    try {
+      await KDB.batch([{ set: 'kunci/' + id, data: { kelasId: this.kelas._id, kunci } }, { set: 'ujian/' + id, data }]);
+      this.toast('Ujian disimpan' + (E.status === 'draft' ? ' (masih draf — terbitkan agar terlihat murid)' : ''));
+      this.kembaliDetail();
+    } catch (e) { this.gagal(e); } finally { this.sibuk = false; }
+  },
+  async hapusUjian() {
+    if (!confirm('Hapus ujian ini beserta semua jawaban murid?')) return;
+    this.sibuk = true;
+    try {
+      const h = await KDB.query('hasil', [['ujianId', '==', this.ed.id]]);
+      await KDB.batch([...h.map(x => ({ del: 'hasil/' + x._id })), { del: 'kunci/' + this.ed.id }, { del: 'ujian/' + this.ed.id }]);
+      this.toast('Ujian dihapus'); this.kembaliDetail();
+    } catch (e) { this.gagal(e); } finally { this.sibuk = false; }
+  },
+  // Kelasku Langganan (Google Sheet): ±30 murid bisa menyimpan jawaban pada saat yang sama per guru.
+  cekKapasitas() {
+    if (!KDB.sheet) return true;
+    const n = (this.murid || []).length;
+    if (n > 40) return confirm(`Kelas ini berisi ${n} murid. Google Sheet hanya kuat ±30 murid mengerjakan BERSAMAAN.\n\nSaran: bagi menjadi beberapa sesi (mis. sesi 1 absen 1–30, sesi 2 sisanya) dan minta murid mulai bergantian.\n\nTetap terbitkan?`);
+    if (n > 30) return confirm(`Kelas ini berisi ${n} murid (batas nyaman ±30 bersamaan). Jawaban tetap aman, tetapi penyimpanan bisa sedikit tertunda saat semua menekan bersamaan.\n\nTetap terbitkan?`);
+    return true;
+  },
+  async ubahStatus(u, status) {
+    if (status === 'terbit' && !this.cekKapasitas()) return;
+    try { await KDB.update('ujian/' + u._id, { status, tampil: status !== 'draft' }); u.status = status; u.tampil = status !== 'draft';
+      this.toast(status === 'terbit' ? 'Ujian terbit — murid sudah bisa mengerjakan' : 'Ujian ditutup'); } catch (e) { this.gagal(e); }
+  },
+
+  // ---------- hasil ----------
+  async bukaHasil(u) {
+    this.hs = this.hsKosong(u); this.page = 'hasil'; scrollTo(0, 0);
+    try { const k = await KDB.get('kunci/' + u._id); this.hs.kunci = (k && k.kunci) || {}; } catch (e) { this.gagal(e); }
+    await this.muatHasil();
+    if (!this._lihatPasang) {   // tab guru dibuka lagi → langsung cek, lalu kembali ke jeda cepat
+      this._lihatPasang = true;
+      document.addEventListener('visibilitychange', () => {
+        const H = this.hs;
+        if (document.hidden || this.page !== 'hasil' || !H.u || H.jeda || H.u.status !== 'terbit') return;
+        if (Date.now() - H.now > this.detikPantau() * 1000) this.muatHasil(true);
+        this.pantau(H.u);
+      });
+    }
+    this.pantau(u);
+  },
+  // Pantau langsung: Supabase (tanpa kuota harian) tiap 10 detik saat tab dilihat / 30 detik di belakang;
+  // Firebase tetap 20 / 60 detik agar kuota aman. Hanya membaca, hanya selama ujian terbit,
+  // satu permintaan selesai dulu baru yang berikutnya, dan berhenti sendiri bila 20 menit tidak ada perubahan.
+  detikPantau() { return KDB.supabase ? 10 : 20; },
+  pantau(u) {
+    clearTimeout(this._pantau); const H = this.hs; H.jeda = false;
+    const jarak = () => document.hidden ? (KDB.supabase ? 30000 : 60000) : this.detikPantau() * 1000;
+    const putar = async () => {
+      if (this.page !== 'hasil' || this.hs !== H || u.status !== 'terbit') return;
+      if (Date.now() - H.ubah > 20 * 60000) { H.jeda = true; return; }
+      await this.muatHasil(true);
+      if (this.hs === H) this._pantau = setTimeout(putar, jarak());
+    };
+    this._pantau = setTimeout(putar, jarak());
+  },
+  hsKosong(u) { return { u, kunci: {}, list: [], prev: null, feed: [], alarm: '', bunyi: true, cek: '', now: Date.now(), notif: 0, sig: '', ubah: Date.now(), jeda: false, saring: 'semua' }; },
+  async muatHasil(diam) {
+    const H = this.hs, u = H.u; let L;
+    if (!diam) { H.ubah = Date.now(); if (H.jeda) this.pantau(u); }   // klik "Muat ulang" melanjutkan pemantauan
+    try { L = await KDB.query('hasil', [['ujianId', '==', u._id]]); } catch (e) { if (!diam) this.gagal(e); return; }
+    if (this.hs !== H) return;
+    const sig = L.map(h => [h._id, h.terakhir, h.keluar || 0, h.selesai ? 1 : 0].join(':')).sort().join('|');
+    if (sig !== H.sig) { H.sig = sig; H.ubah = Date.now(); }
+    const awal = !H.prev, prev = H.prev || {}, kini = {}, baru = [], batas = u.aman === false ? 0 : (u.batasKeluar ?? 3);
+    for (const h of L) {
+      const n = h.keluar || 0, lama = awal ? 0 : (prev[h._id] || 0);
+      if (n > lama) {
+        const t = h.keluarTerakhir ? Date.parse(h.keluarTerakhir) : (awal ? 0 : Date.now());
+        const f = { k: h._id + '-' + n, t, jam: t ? this.fmtJam(t) : '—', nama: h.nama, n, stop: !!(h.selesai && batas > 0 && n >= batas), baru: !awal };
+        H.feed = H.feed.filter(x => x.k !== f.k); H.feed.push(f); if (!awal) baru.push(f);
+      }
+      kini[h._id] = n;
+    }
+    H.prev = kini; H.list = L; H.now = Date.now(); H.cek = 'cek ' + this.fmtJam(H.now);
+    H.feed.sort((a, b) => b.t - a.t); H.feed = H.feed.slice(0, 60);
+    if (baru.length) this.peringatkan(baru);
+  },
+  fmtJam(t) { return new Date(t).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }).replace(/\./g, ':'); },
+  peringatkan(baru) {
+    const H = this.hs, teks = baru.map(f => `${f.nama} keluar layar (ke-${f.n})` + (f.stop ? ' — ujian dihentikan otomatis' : '')).join(' · ');
+    H.alarm = '⚠ ' + teks; this.toast('⚠ ' + teks);
+    const kunci = baru.map(f => f.k);
+    setTimeout(() => { if (this.hs === H) H.feed.forEach(x => { if (kunci.includes(x.k)) x.baru = false; }); }, 60000);
+    if (H.bunyi) this.bip();
+    if (this.izinNotif() === 'granted') {
+      try { baru.forEach(f => new Notification('⚠ Murid keluar layar ujian', { body: `${f.nama} — keluar ke-${f.n}` + (f.stop ? ' (ujian dihentikan otomatis)' : '') + ` · ${f.jam}`, tag: 'kelasku-' + f.k, icon: this.logo })); } catch (e) {}
+    }
+    if (document.hidden) { const asli = document.title.replace(/^\(⚠\) /, ''); document.title = '(⚠) ' + asli;
+      const pulih = () => { if (!document.hidden) { document.title = asli; document.removeEventListener('visibilitychange', pulih); } };
+      document.addEventListener('visibilitychange', pulih); }
+  },
+  bip() {
+    try {
+      const A = this._ac || (this._ac = new (window.AudioContext || window.webkitAudioContext)()); if (A.state === 'suspended') A.resume();
+      [0, 0.22].forEach((d, i) => { const o = A.createOscillator(), g = A.createGain(); o.type = 'sine'; o.frequency.value = i ? 660 : 880;
+        g.gain.setValueAtTime(0.0001, A.currentTime + d); g.gain.exponentialRampToValueAtTime(0.25, A.currentTime + d + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, A.currentTime + d + 0.2);
+        o.connect(g).connect(A.destination); o.start(A.currentTime + d); o.stop(A.currentTime + d + 0.22); });
+    } catch (e) {}
+  },
+  izinNotif() { this.hs.notif; return 'Notification' in window ? Notification.permission : 'tidak'; },
+  async mintaNotif() {
+    try { await Notification.requestPermission(); } catch (e) {}
+    this.hs.notif++;
+    if (this.izinNotif() === 'granted') this.toast('Notifikasi aktif — Anda diberi tahu walau sedang membuka tab lain');
+    else this.toast('Notifikasi diblokir browser. Izinkan lewat ikon gembok di sebelah alamat web.');
+  },
+  baruKeluar(h) { return !!(h && h.keluarTerakhir && this.hs.now - Date.parse(h.keluarTerakhir) < 60000); },
+  benar(s, j) {
+    const k = this.hs.kunci[s.id];
+    if (s.tipe === 'pg') return j !== undefined && j !== null && j === k;
+    if (s.tipe === 'isian') return j != null && normTeks(j) !== '' && String(k ?? '').split('|').map(normTeks).includes(normTeks(j));
+    return false;
+  },
+  hitung(h) {
+    const u = this.hs.u; let dapat = 0, maks = 0, benar = 0, otomatis = 0, esai = 0, adaEsai = false, esaiDinilai = true;
+    for (const s of u.soal) {
+      maks += s.poin; const j = (h.jawaban || {})[s.id];
+      if (s.tipe === 'esai') { adaEsai = true; const p = (h.nilaiEsai || {})[s.id]; if (p == null) esaiDinilai = false; const v = Math.min(s.poin, Math.max(0, +p || 0)); esai += v; dapat += v; }
+      else { otomatis++; if (this.benar(s, j)) { benar++; dapat += s.poin; } }
+    }
+    return { nilai: maks ? Math.round(dapat / maks * 1000) / 10 : 0, benar, otomatis, esai, adaEsai, esaiDinilai };
+  },
+  // dikumpulkan otomatis karena keluar layar mencapai batas (aturan yang sama dengan halaman murid)
+  keluarOtomatis(h) { const u = this.hs.u, batas = u.aman === false ? 0 : (u.batasKeluar ?? 3); return !!(h && h.selesai && batas > 0 && (h.keluar || 0) >= batas); },
+  statusHasil(h) {
+    if (!h) return ['Belum mengerjakan', 'bg-slate-100 text-slate-500', 'belum'];
+    if (this.keluarOtomatis(h)) return ['Keluar otomatis', 'bg-rose-100 text-rose-700', 'keluar'];
+    if (h.selesai) return ['Selesai', 'bg-emerald-100 text-emerald-700', 'selesai'];
+    const sisa = Date.parse(h.mulai) + this.hs.u.durasi * 60000 - Date.now();
+    if (sisa <= 0) return ['Waktu habis', 'bg-amber-100 text-amber-700', 'selesai'];
+    return ['Mengerjakan · sisa ' + Math.ceil(sisa / 60000) + ' mnt', 'bg-sky-100 text-sky-700', 'kerja'];
+  },
+  semuaBaris() {
+    const peta = new Map(this.hs.list.map(h => [h.muridId, h]));
+    const baris = this.murid.map(m => ({ m, h: peta.get(m._id) }));
+    this.hs.list.filter(h => !this.murid.some(m => m._id === h.muridId)).forEach(h => baris.push({ m: { _id: h.muridId, nama: h.nama + ' (dihapus)' }, h }));
+    return baris.map(b => { const [status, warna, grup] = this.statusHasil(b.h); return { ...b, status, warna, grup, n: b.h ? this.hitung(b.h) : null }; });
+  },
+  // tombol saring daftar murid: [kunci, label, warna saat dipilih]
+  SARING: [['semua', 'Semua', 'bg-slate-700'], ['kerja', '✏️ Mengerjakan', 'bg-sky-600'], ['selesai', '✅ Selesai', 'bg-emerald-600'],
+    ['keluar', '⛔ Keluar otomatis', 'bg-rose-600'], ['belum', '⏳ Belum mengerjakan', 'bg-slate-500']],
+  jumlahSaring() { const B = this.semuaBaris(), j = { semua: B.length, kerja: 0, selesai: 0, keluar: 0, belum: 0 }; B.forEach(b => j[b.grup]++); return j; },
+  barisHasil() { const s = this.hs.saring || 'semua', B = this.semuaBaris(); return s === 'semua' ? B : B.filter(b => b.grup === s); },
+  ringkasan() {
+    const B = this.semuaBaris(), sel = B.filter(b => b.h && (b.h.selesai || b.status === 'Waktu habis')), n = sel.map(b => b.n.nilai);
+    return [['Sudah mengumpulkan', sel.length + ' / ' + this.murid.length], ['Sedang mengerjakan', B.filter(b => b.status.startsWith('Mengerjakan')).length],
+      ['Rata-rata', n.length ? (n.reduce((a, b) => a + b, 0) / n.length).toFixed(1) : '—'], ['Tertinggi', n.length ? Math.max(...n) : '—']];
+  },
+  jwb(s) { return this.lj.b && this.lj.b.h ? (this.lj.b.h.jawaban || {})[s.id] : undefined; },
+  teksOpsi(s, j) { return 'ABCDEF'[j] + '. ' + (s.opsi[j] || ((s.opsiGambar || [])[j] ? '(gambar)' : '')); },
+  gbrOpsi(s, j) { return j == null || j === '' ? '' : ((s.opsiGambar || [])[j] || ''); },
+  teksJawab(s, j) { if (j === undefined || j === null || j === '') return '(kosong)'; return s.tipe === 'pg' ? this.teksOpsi(s, j) : j; },
+  teksKunci(s) { const k = this.hs.kunci[s.id]; return s.tipe === 'pg' ? ('ABCDEF'[k] ? this.teksOpsi(s, k) : '?') : k; },
+  lihat(b) { this.lj = { buka: true, b, esai: { ...(b.h.nilaiEsai || {}) } }; },
+  async simpanEsai() {
+    const h = this.lj.b.h, nilaiEsai = {};
+    for (const s of this.hs.u.soal.filter(s => s.tipe === 'esai')) { const v = this.lj.esai[s.id]; if (v !== '' && v != null && !isNaN(v)) nilaiEsai[s.id] = Math.min(s.poin, Math.max(0, +v)); }
+    this.sibuk = true;
+    try {
+      const skor = this.hitung({ ...h, nilaiEsai }).nilai;
+      await KDB.update('hasil/' + h._id, { nilaiEsai, skor }); h.nilaiEsai = nilaiEsai; h.skor = skor;
+      this.lj.buka = false; this.toast('Nilai esai disimpan');
+    } catch (e) { this.gagal(e); } finally { this.sibuk = false; }
+  },
+  async terbitkanNilai() {
+    const sel = this.semuaBaris().filter(b => b.h && (b.h.selesai || b.status === 'Waktu habis'));
+    const belumEsai = sel.filter(b => b.n.adaEsai && !b.n.esaiDinilai).length;
+    if (!confirm(`Bagikan nilai ${sel.length} murid?` + (belumEsai ? `\n\n${belumEsai} murid esainya belum dinilai (dihitung 0 dulu).` : '') + '\n\nMurid bisa melihat nilai (tanpa kunci jawaban) di halaman ujian.')) return;
+    this.sibuk = true;
+    try {
+      await KDB.batch([...sel.map(b => ({ update: 'hasil/' + b.h._id, data: { skor: b.n.nilai } })), { update: 'ujian/' + this.hs.u._id, data: { nilaiTerbit: true } }]);
+      this.hs.u.nilaiTerbit = true; await this.muatHasil(); this.toast('Nilai dibagikan ke murid');
+    } catch (e) { this.gagal(e); } finally { this.sibuk = false; }
+  },
+  async resetHasil(b) {
+    if (!confirm(`Hapus jawaban ${b.m.nama} supaya bisa mengulang dari awal?`)) return;
+    try { await KDB.del('hasil/' + b.h._id); await this.muatHasil(); this.toast('Murid bisa mengulang'); } catch (e) { this.gagal(e); }
+  },
+  unduhCsv() {
+    const u = this.hs.u, q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+    const head = ['No', 'Nama', 'Status', 'Keluar halaman', 'Mulai', 'Dikumpulkan', ...u.soal.map((s, i) => 'S' + (i + 1)), 'Nilai'];
+    const rows = this.semuaBaris().map((b, i) => [i + 1, b.m.nama, b.status, b.h ? (b.h.keluar || 0) : '', b.h ? fmtJam(b.h.mulai) : '', b.h && b.h.selesaiPada ? fmtJam(b.h.selesaiPada) : '',
+      ...u.soal.map(s => { const j = b.h ? (b.h.jawaban || {})[s.id] : undefined; if (!b.h) return ''; if (s.tipe === 'esai') return (b.h.nilaiEsai || {})[s.id] ?? ''; return this.benar(s, j) ? 1 : 0; }),
+      b.h ? b.n.nilai : '']);
+    const csv = '﻿' + [head, ...rows].map(r => r.map(q).join(';')).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = `Nilai ${this.kelas.nama} - ${u.judul}.csv`.replace(/[\\/:*?"<>|]/g, '-'); a.click(); URL.revokeObjectURL(a.href);
+  },
+}; }
+</script>
+</body>
+</html>
