@@ -906,7 +906,7 @@ function guru() { return {
   },
   labelLisensi() {
     const L = this.lis;
-    return { aktif: 'Aktif s.d. ' + this.tglLisensi(L.exp), tenggang: 'Masa tenggang', habis: 'Langganan habis', dicabut: 'Dinonaktifkan', 'tidak-sah': 'Lisensi tidak sah', 'tidak-ada': 'Belum ada lisensi' }[L.status] || '';
+    return { aktif: String(L.exp) >= '9999' ? 'Aktif seumur hidup' : 'Aktif s.d. ' + this.tglLisensi(L.exp), tenggang: 'Masa tenggang', habis: 'Langganan habis', dicabut: 'Dinonaktifkan', 'tidak-sah': 'Lisensi tidak sah', 'tidak-ada': 'Belum ada lisensi' }[L.status] || '';
   },
   tglLisensi(s) { try { return new Date(s + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return s; } },
   pesanLisensi() {
