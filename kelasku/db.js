@@ -3,17 +3,26 @@
 // bila keduanya kosong: MODE DEMO (localStorage).
 (function () {
   const CFG = window.KELASKU_CONFIG || {}, FB = CFG.firebase || {}, SB = CFG.supabase || {};
-  const SHEET = CFG.mode === 'sheet';   // Kelasku Langganan: data di Google Sheet guru (Apps Script)
+  const ROBOT = CFG.mode === 'robot';   // Kelasku Langganan: guru masuk dengan Google, data lewat robot ke Google Sheet guru
+  const SHEET = CFG.mode === 'sheet' || ROBOT;   // Kelasku Langganan (Apps Script lama, atau robot)
+  const URL_ROBOT = String(CFG.robot || '').replace(/\/+$/, '');
   const SUPA = !SHEET && !!(SB.url && SB.anonKey);
   const DEMO = !SHEET && !SUPA && !(FB.apiKey && FB.projectId);
   const ROOT = `projects/${FB.projectId}/databases/(default)/documents`;
   const DB = `https://firestore.googleapis.com/v1/${ROOT}`;
   const AUTH = 'https://identitytoolkit.googleapis.com/v1/accounts:';
   const SBU = String(SB.url || '').replace(/\/+$/, '');
-  const K_SESI = SHEET ? 'kelasku-sesi-gs' : SUPA ? 'kelasku-sesi-sb' : 'kelasku-sesi', K_DEMO = 'kelasku-demo';
+  const K_SESI = ROBOT ? 'kelasku-sesi-robot' : SHEET ? 'kelasku-sesi-gs' : SUPA ? 'kelasku-sesi-sb' : 'kelasku-sesi', K_DEMO = 'kelasku-demo';
   // Alamat Apps Script guru: ?s=ID (link murid) atau #s=ID&t=TOKEN (dari menu Kelasku → Buka Ruang Guru di Google Sheet)
   let skrip = '';
-  if (SHEET) {
+  if (ROBOT) {   // ?s=ID les (link murid) · #l=KL1… (kode lisensi di pesan admin, dipakai saat guru pertama kali masuk)
+    const q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.slice(1));
+    const s = q.get('s'), l = h.get('l');
+    if (s && /^[a-f0-9]{6,32}$/.test(s)) localStorage.setItem('kelasku-les', s);
+    if (l && /^KL1\.[A-Za-z0-9_.-]{20,2000}$/.test(l)) localStorage.setItem('kelasku-lisensi', l);
+    if (l) history.replaceState(null, '', location.pathname + location.search);
+    skrip = localStorage.getItem('kelasku-les') || '';
+  } else if (SHEET) {
     const q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.slice(1));
     const s = q.get('s') || h.get('s'), t = h.get('t');
     if (s && /^[A-Za-z0-9_-]{20,200}$/.test(s)) {
@@ -54,7 +63,9 @@
   // ---------- sesi guru ----------
   let sesi = null; try { sesi = JSON.parse(localStorage.getItem(K_SESI) || 'null'); } catch (e) {}
   if (sesi && !!sesi.demo !== DEMO) sesi = null;   // sesi demo tidak berlaku di Firebase (dan sebaliknya)
-  if (SHEET && sesi && sesi.s !== skrip) sesi = null;   // sesi guru hanya untuk Sheet yang sama
+  if (SHEET && !ROBOT && sesi && sesi.s !== skrip) sesi = null;   // sesi guru hanya untuk Sheet yang sama
+  if (ROBOT && sesi && !/^[a-f0-9]{6,32}$/.test(String(sesi.g))) sesi = null;
+  if (ROBOT && sesi && !new URLSearchParams(location.search).get('s')) skrip = sesi.g;   // halaman guru: les milik guru yang masuk
   let idToken = null, kadaluarsa = 0;
   function simpanSesi() { sesi ? localStorage.setItem(K_SESI, JSON.stringify(sesi)) : localStorage.removeItem(K_SESI); }
   async function postJson(url, body, form) {
@@ -212,11 +223,61 @@
     }
     return fn === 'info' ? { ...j.r, now: j.now } : j.r;
   }
-  const gs = lewatRpc(rpcGs, 100);
+  // ---------- robot Kelasku (Cloudflare) ----------
+  async function rpcRobot(fn, args) {
+    if (!skrip) throw new Error('SKRIP_TIDAK_ADA');
+    const body = { g: skrip, fn, args };
+    if (sesi && sesi.t && sesi.g === skrip) body.s = sesi.t;   // sesi guru hanya dikirim untuk les miliknya
+    let r;
+    try { r = await fetch(URL_ROBOT + '/rpc', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }); }
+    catch (e) { const er = new Error('OFFLINE'); er.offline = true; throw er; }
+    const j = await r.json().catch(() => null);
+    if (!r.ok || !j) { const e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
+    if (j.e) {
+      if (j.e === 'SESI_HABIS') { sesi = null; simpanSesi(); }
+      const e = new Error(j.e); e.status = STATUS[j.e] || 400; throw e;
+    }
+    return fn === 'info' ? { ...j.r, now: j.now } : j.r;
+  }
+  // Tombol "Masuk dengan Google": izin email + Google Drive (hanya file yang dibuat Kelasku).
+  let gisSiap = null, klienGoogle = null, tungguGoogle = null;
+  function siapGoogle() {
+    if (!ROBOT) return Promise.resolve();
+    if (!gisSiap) gisSiap = new Promise((ok, no) => {
+      const pasang = () => {
+        klienGoogle = google.accounts.oauth2.initTokenClient({
+          client_id: CFG.googleClientId, scope: 'openid email https://www.googleapis.com/auth/drive.file',
+          callback: (r) => { const t = tungguGoogle; tungguGoogle = null; if (!t) return; r && r.access_token ? t.ok(r) : t.no(new Error('GOOGLE_' + ((r && r.error) || 'BATAL'))); },
+          error_callback: (e) => { const t = tungguGoogle; tungguGoogle = null; if (t) t.no(new Error('GOOGLE_' + ((e && e.type) || 'BATAL'))); }
+        });
+        ok();
+      };
+      if (window.google && google.accounts && google.accounts.oauth2) return pasang();
+      const s = document.createElement('script');
+      s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+      s.onload = pasang; s.onerror = () => { gisSiap = null; const e = new Error('OFFLINE'); e.offline = true; no(e); };
+      document.head.appendChild(s);
+    });
+    return gisSiap;
+  }
+  async function masukGoogle() {
+    if (!klienGoogle) await siapGoogle();   // biasanya sudah dimuat saat halaman dibuka (agar jendela Google tidak diblokir)
+    const t = await new Promise((ok, no) => { tungguGoogle = { ok, no }; klienGoogle.requestAccessToken(); });
+    // Izin Drive yang tidak dicentang diperiksa robot: hanya perlu saat Sheet belum dibuat (IZIN_DRIVE).
+    let r;
+    try { r = await fetch(URL_ROBOT + '/masuk', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ akses: t.access_token, kode: localStorage.getItem('kelasku-lisensi') || undefined }) }); }
+    catch (e) { const er = new Error('OFFLINE'); er.offline = true; throw er; }
+    const j = await r.json().catch(() => null);
+    if (!r.ok || !j) throw new Error('HTTP ' + r.status);
+    if (j.e) throw new Error(j.e);
+    sesi = { g: j.r.g, t: j.r.s, email: '' }; simpanSesi();
+    skrip = j.r.g; localStorage.setItem('kelasku-les', skrip); localStorage.removeItem('kelasku-lisensi');
+  }
+  const gs = lewatRpc(ROBOT ? rpcRobot : rpcGs, 100);
   const b64u = s => { s = String(s).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
   // Info les + status langganan. Tanda tangan lisensi juga diperiksa di sini (kunci publik penjual di config.js).
   async function info() {
-    const i = await rpcGs('info', {});
+    const i = await (ROBOT ? rpcRobot : rpcGs)('info', {});
     if (['aktif', 'tenggang', 'habis'].includes(i.status)) {
       const v = await cekLisensi(i);
       if (v !== 'ok') i.status = v;
@@ -229,7 +290,7 @@
       const key = await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: kp.x, y: kp.y, ext: true }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
       if (!await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, b64u(s), new TextEncoder().encode(v + '.' + m))) return 'tidak-sah';
       const muatan = JSON.parse(new TextDecoder().decode(b64u(m)));
-      if (muatan.exp !== i.exp || (muatan.les || 'Kelasku') !== i.namaLes) return 'tidak-sah';
+      if (muatan.exp !== i.exp || (muatan.les || 'Kelasku') !== (i.lesLisensi || i.namaLes)) return 'tidak-sah';
       // hitung ulang status dari tanggal yang ditandatangani (tidak hanya percaya jawaban server)
       const hari = new Date((i.now || Date.now()) + 7 * 3600e3).toISOString().slice(0, 10);   // tanggal WIB
       const sisa = Math.round((Date.parse(muatan.exp) - Date.parse(hari)) / 864e5);
@@ -268,6 +329,15 @@
     if (/SANDI_LAMA_SALAH/.test(m)) return 'Kata sandi lama salah.';
     if (/same_password/.test(m)) return 'Kata sandi baru harus berbeda dari yang lama.';
     if (/weak_password|WEAK_PASSWORD/.test(m)) return 'Kata sandi baru terlalu lemah. Pakai minimal 8 karakter, campur huruf dan angka.';
+    if (/SESI_HABIS/.test(m) && ROBOT) return 'Sesi guru habis. Klik "Masuk dengan Google" lagi.';
+    if (/EMAIL_BELUM_TERDAFTAR/.test(m)) return 'Akun Google ini belum terdaftar sebagai pelanggan Kelasku. Pilih akun Google (Gmail) yang Anda daftarkan ke admin, atau hubungi admin.';
+    if (/IZIN_DRIVE/.test(m)) return 'Saat masuk pertama kali, centang izin Google Drive agar Kelasku bisa membuat Google Sheet tempat data Anda. Klik "Masuk dengan Google" lagi.';
+    if (/LISENSI_DICABUT/.test(m)) return 'Langganan Kelasku untuk akun ini dinonaktifkan admin. Hubungi admin.';
+    if (/GOOGLE_(BATAL|popup_closed|access_denied|popup_failed_to_open)/.test(m)) return /popup_failed/.test(m) ? 'Jendela Google diblokir browser. Izinkan pop-up untuk situs ini, lalu klik lagi.' : 'Masuk dibatalkan. Klik "Masuk dengan Google" lagi.';
+    if (/ROBOT_BELUM_DISETEL|ROBOT_GOOGLE_DITOLAK/.test(m)) return 'Layanan Kelasku sedang disiapkan admin. Coba lagi nanti atau hubungi admin.';
+    if (/GOOGLE_TIDAK_TERJANGKAU|GOOGLE_SIBUK/.test(m)) return 'Google sedang tidak bisa dihubungi. Coba lagi sebentar lagi.';
+    if (/SHEET_TIDAK_BISA_DIAKSES/.test(m)) return 'Google Sheet data Kelasku tidak bisa dibuka robot. Keluar lalu masuk lagi dengan Google untuk memperbaikinya.';
+    if (/GAGAL_BUAT_SHEET/.test(m)) return 'Gagal membuat Google Sheet di Drive Anda. Coba lagi.';
     if (/SESI_HABIS/.test(m) && SHEET) return 'Sesi guru habis. Buka lagi lewat Google Sheet Anda: menu Kelasku → Buka Ruang Guru.';
     if (/SESI_HABIS|reauthentication/.test(m)) return 'Sesi habis. Keluar lalu masuk lagi, kemudian coba ganti kata sandi.';
     if (/LISENSI_HABIS/.test(m)) return 'Langganan Kelasku les ini sudah habis. Data masih bisa dilihat, tetapi belum bisa menambah atau memulai ujian baru. Hubungi admin untuk memperpanjang.';
@@ -285,6 +355,6 @@
   const ACAK = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const idAcak = (n = 12) => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => ACAK[b % ACAK.length]).join('');
 
-  window.KDB = { demo: DEMO, supabase: SUPA, sheet: SHEET, ...(DEMO ? demo : SHEET ? gs : SUPA ? supa : fire), masuk, keluar, gantiSandi, sesi: () => sesi, pesanError, idAcak,
+  window.KDB = { demo: DEMO, supabase: SUPA, sheet: SHEET, robot: ROBOT, masukGoogle, siapGoogle, ...(DEMO ? demo : SHEET ? gs : SUPA ? supa : fire), masuk, keluar, gantiSandi, sesi: () => sesi, pesanError, idAcak,
     info, skrip: () => skrip };
 })();
