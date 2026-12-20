@@ -198,7 +198,7 @@
         <div class="kartu px-4 py-3 flex items-center gap-3">
           <div class="flex-1 min-w-0"><p class="font-bold truncate" x-text="kj.u.judul"></p>
             <p class="text-xs" :class="{'text-slate-400':kj.simpan==='tersimpan'||kj.simpan==='lokal','text-sky-600':kj.simpan==='menyimpan','text-rose-600':kj.simpan==='gagal'}"
-               x-text="{tersimpan:'✓ Jawaban tersimpan',lokal:'✓ Tersimpan di HP · dikirim berkala',menyimpan:'Menyimpan…',gagal:'⚠ Belum tersimpan — cek internet'}[kj.simpan]"></p></div>
+               x-text="{tersimpan:'✓ Jawaban tersimpan',lokal:'✓ Tersimpan di HP · dikirim saat dikumpulkan',menyimpan:'Menyimpan…',gagal:'⚠ Belum tersimpan — cek internet'}[kj.simpan]"></p></div>
           <div class="text-right rounded-xl px-3 py-1.5 font-mono font-extrabold text-xl tabular-nums" :class="kj.sisa<=60000?'bg-rose-100 text-rose-700 animate-pulse':kj.sisa<=300000?'bg-amber-100 text-amber-700':'bg-indigo-50 text-indigo-700'" x-text="fmtSisa(kj.sisa)"></div>
         </div>
         <div class="mt-2 flex gap-1.5 overflow-x-auto pb-1">
@@ -315,8 +315,8 @@ function murid() { return {
     const k = (p || localStorage.getItem('kelasku-kode') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
     if (k) { this.kode = k; this.pakaiKode(); }
     setInterval(() => { if (this.page === 'daftar') this.detik++; }, 1000);   // hitung mundur tombol "Lanjutkan"
-    addEventListener('beforeunload', e => { if (this.kj && this.kj.kotor) { this.simpan(); e.preventDefault(); e.returnValue = ''; } });
-    document.addEventListener('visibilitychange', () => { if (document.hidden) { this.pelanggaran(); if (this.kj && this.kj.kotor) this.simpan(); } });
+    addEventListener('beforeunload', e => { if (this.kj && !this.kj.kirim) { e.preventDefault(); e.returnValue = ''; } });   // jawaban tetap aman di HP
+    document.addEventListener('visibilitychange', () => { if (document.hidden) this.pelanggaran(); });
     // ---------- mode aman ----------
     addEventListener('blur', () => this.pelanggaran());
     const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
@@ -435,8 +435,7 @@ function murid() { return {
   jawab(s, v) {
     const K = this.kj; if (!K || K.kirim || K.sisa <= 0) return;
     K.jawaban[s.id] = v; K.kotor = true; if (K.simpan !== 'gagal') K.simpan = 'lokal';
-    localStorage.setItem(K.kunciLokal, JSON.stringify(K.jawaban));
-    if (!this._simpanT) this._simpanT = setTimeout(() => this.simpan(), 20000);   // hemat jatah: dikirim berkelompok
+    localStorage.setItem(K.kunciLokal, JSON.stringify(K.jawaban));   // hemat jatah: dikirim sekali saat dikumpulkan
   },
   async simpan(paksa) {
     const K = this.kj; if (!K || K.kirim || (!K.kotor && !paksa)) return;

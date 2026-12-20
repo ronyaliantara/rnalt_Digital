@@ -1487,13 +1487,14 @@ function guru() { return {
   // Pantau langsung: Supabase (tanpa kuota harian) tiap 10 detik saat tab dilihat / 30 detik di belakang;
   // Firebase tetap 20 / 60 detik agar kuota aman. Hanya membaca, hanya selama ujian terbit,
   // satu permintaan selesai dulu baru yang berikutnya, dan berhenti sendiri bila 20 menit tidak ada perubahan.
-  detikPantau() { return KDB.supabase ? 10 : 20; },
+  detikPantau() { return KDB.robot ? 5 : KDB.supabase ? 10 : 20; },
+  masihJalan(H) { const d = (+H.u.durasi || 0) * 60000 + 60000; return H.list.some(h => !h.selesai && h.mulai && Date.parse(h.mulai) + d > Date.now()); },
   pantau(u) {
     clearTimeout(this._pantau); const H = this.hs; H.jeda = false;
-    const jarak = () => document.hidden ? (KDB.supabase ? 30000 : 60000) : this.detikPantau() * 1000;
+    const jarak = () => document.hidden ? (KDB.robot ? 15000 : KDB.supabase ? 30000 : 60000) : this.detikPantau() * 1000;
     const putar = async () => {
       if (this.page !== 'hasil' || this.hs !== H || u.status !== 'terbit') return;
-      if (Date.now() - H.ubah > 20 * 60000) { H.jeda = true; return; }
+      if (Date.now() - H.ubah > 20 * 60000 && !this.masihJalan(H)) { H.jeda = true; return; }   // tetap memantau selama ada murid yang mengerjakan
       await this.muatHasil(true);
       if (this.hs === H) this._pantau = setTimeout(putar, jarak());
     };
@@ -1519,7 +1520,8 @@ function guru() { return {
     }
     H.prev = kini; H.list = L; H.now = Date.now(); H.cek = 'cek ' + this.fmtJam(H.now);
     H.feed.sort((a, b) => b.t - a.t); H.feed = H.feed.slice(0, 60);
-    if (baru.length) this.peringatkan(baru);
+    const penting = KDB.robot ? baru.filter(f => f.stop) : baru;   // mode robot: alarm hanya bila ujian dihentikan otomatis
+    if (penting.length) this.peringatkan(penting);
   },
   fmtJam(t) { return new Date(t).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }).replace(/\./g, ':'); },
   peringatkan(baru) {
