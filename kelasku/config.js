@@ -6,7 +6,9 @@
 // kunciPublik: salin dari alat/BUAT-LISENSI.html (bagian "Kunci publik"). BUKAN kunci rahasia.
 // ==========================================================================
 window.KELASKU_CONFIG = {
-  mode: 'sheet',
+  mode: 'robot',
+  robot: 'https://kelasku-robot.ronyaliantara71.workers.dev',
+  googleClientId: '443504783504-ijo1rvst6rkifih4gr9igimm4gr3cjmj.apps.googleusercontent.com',
   namaLes: 'Kelasku',
   namaGuru: '',
   kunciPublik: { x: 'VbgkpYXleLlmQyUPxkBJpx9-N-6z-M5-l5gjBj2dXls', y: 'wvXRqHF7G_gQpYjOC_F2Gy5a2NU64-sej5VRWd9rQXU' },
