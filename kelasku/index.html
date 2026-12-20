@@ -197,8 +197,8 @@
       <div class="sticky top-0 z-30 -mx-5 px-5 py-3 bg-slate-50/95 backdrop-blur">
         <div class="kartu px-4 py-3 flex items-center gap-3">
           <div class="flex-1 min-w-0"><p class="font-bold truncate" x-text="kj.u.judul"></p>
-            <p class="text-xs" :class="{'text-slate-400':kj.simpan==='tersimpan','text-sky-600':kj.simpan==='menyimpan','text-rose-600':kj.simpan==='gagal'}"
-               x-text="{tersimpan:'✓ Jawaban tersimpan',menyimpan:'Menyimpan…',gagal:'⚠ Belum tersimpan — cek internet'}[kj.simpan]"></p></div>
+            <p class="text-xs" :class="{'text-slate-400':kj.simpan==='tersimpan'||kj.simpan==='lokal','text-sky-600':kj.simpan==='menyimpan','text-rose-600':kj.simpan==='gagal'}"
+               x-text="{tersimpan:'✓ Jawaban tersimpan',lokal:'✓ Tersimpan di HP · dikirim berkala',menyimpan:'Menyimpan…',gagal:'⚠ Belum tersimpan — cek internet'}[kj.simpan]"></p></div>
           <div class="text-right rounded-xl px-3 py-1.5 font-mono font-extrabold text-xl tabular-nums" :class="kj.sisa<=60000?'bg-rose-100 text-rose-700 animate-pulse':kj.sisa<=300000?'bg-amber-100 text-amber-700':'bg-indigo-50 text-indigo-700'" x-text="fmtSisa(kj.sisa)"></div>
         </div>
         <div class="mt-2 flex gap-1.5 overflow-x-auto pb-1">
@@ -315,7 +315,7 @@ function murid() { return {
     const k = (p || localStorage.getItem('kelasku-kode') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
     if (k) { this.kode = k; this.pakaiKode(); }
     setInterval(() => { if (this.page === 'daftar') this.detik++; }, 1000);   // hitung mundur tombol "Lanjutkan"
-    addEventListener('beforeunload', e => { if (this.kj && this.kj.simpan !== 'tersimpan') { this.simpan(); e.preventDefault(); e.returnValue = ''; } });
+    addEventListener('beforeunload', e => { if (this.kj && this.kj.kotor) { this.simpan(); e.preventDefault(); e.returnValue = ''; } });
     document.addEventListener('visibilitychange', () => { if (document.hidden) { this.pelanggaran(); if (this.kj && this.kj.kotor) this.simpan(); } });
     // ---------- mode aman ----------
     addEventListener('blur', () => this.pelanggaran());
@@ -339,10 +339,9 @@ function murid() { return {
   pelanggaran() {
     const K = this.kj; if (!K || !K.aman || K.kirim || this.page !== 'kerja') return;
     const now = Date.now(); if (now - K.tKeluar < 2000) return; K.tKeluar = now;   // blur + hidden = satu kali keluar
-    K.keluar++; K.peringatan = true; K.kotor = true; K.keluarBaru = true;   // dicatat jam-nya oleh server → muncul di pantauan guru
+    K.keluar++; K.peringatan = true; K.keluarBaru = true;   // hemat: ikut kiriman jawaban berikutnya; dicatat jam-nya oleh server
     localStorage.setItem(K.kunciLokal + '-keluar', K.keluar);
-    if (K.batas > 0 && K.keluar >= K.batas) return this.kumpulkan(true, 'keluar');
-    this.simpan();
+    if (K.batas > 0 && K.keluar >= K.batas) return this.kumpulkan(true, 'keluar');   // melewati batas guru → langsung dikirim
   },
 
   // ---------- kelas & nama ----------
@@ -435,13 +434,13 @@ function murid() { return {
   jumlahTerjawab() { return this.kj.urutan.filter(s => this.terjawab(s)).length; },
   jawab(s, v) {
     const K = this.kj; if (!K || K.kirim || K.sisa <= 0) return;
-    K.jawaban[s.id] = v; K.kotor = true; K.simpan = 'menyimpan';
+    K.jawaban[s.id] = v; K.kotor = true; if (K.simpan !== 'gagal') K.simpan = 'lokal';
     localStorage.setItem(K.kunciLokal, JSON.stringify(K.jawaban));
-    clearTimeout(this._simpanT); this._simpanT = setTimeout(() => this.simpan(), s.tipe === 'pg' ? 300 : 1500);
+    if (!this._simpanT) this._simpanT = setTimeout(() => this.simpan(), 20000);   // hemat jatah: dikirim berkelompok
   },
   async simpan(paksa) {
     const K = this.kj; if (!K || K.kirim || (!K.kotor && !paksa)) return;
-    clearTimeout(this._simpanT); K.kotor = false; K.simpan = 'menyimpan';
+    clearTimeout(this._simpanT); this._simpanT = null; K.kotor = false; K.simpan = 'menyimpan';
     const kirim = { jawaban: { ...K.jawaban } }; if (K.keluar) kirim.keluar = K.keluar;
     const baru = K.keluarBaru; K.keluarBaru = false;
     try {
@@ -453,12 +452,12 @@ function murid() { return {
       if (this.kj !== K) return;
       if (/PERMISSION|403/.test(e.message)) { K.sisa = 0; return this.kumpulkan(true); }   // waktu habis / ditutup / sudah direset guru
       if (baru) K.keluarBaru = true;
-      K.kotor = true; K.simpan = 'gagal'; clearTimeout(this._simpanT); this._simpanT = setTimeout(() => this.simpan(), 5000);
+      K.kotor = true; K.simpan = 'gagal'; clearTimeout(this._simpanT); this._simpanT = setTimeout(() => this.simpan(), 10000);
     }
   },
   async kumpulkan(otomatis, alasan) {
     const K = this.kj; if (!K || K.kirim) return;
-    K.kirim = true; K.peringatan = false; K.mintaFs = false; clearInterval(this._jam); clearTimeout(this._simpanT);
+    K.kirim = true; K.peringatan = false; K.mintaFs = false; clearInterval(this._jam); clearTimeout(this._simpanT); this._simpanT = null;
     let ok = false, ditolak = false;
     const data = { jawaban: { ...K.jawaban }, selesai: true }; if (K.keluar) data.keluar = K.keluar;
     for (let coba = 0; coba < 3 && !ok; coba++) {
@@ -468,7 +467,7 @@ function murid() { return {
     if (!ok && !ditolak) {   // koneksi putus: tetap di halaman ujian, jawaban aman di HP, coba lagi
       K.kirim = false; K.simpan = 'gagal'; K.kotor = true;
       this.toast('Gagal mengirim — cek internet lalu klik Kumpulkan lagi.');
-      if (otomatis) this._simpanT = setTimeout(() => this.kumpulkan(true, alasan), 5000);
+      if (otomatis) this._simpanT = setTimeout(() => { this._simpanT = null; this.kumpulkan(true, alasan); }, 5000);
       return;
     }
     localStorage.removeItem(K.kunciLokal); localStorage.removeItem(K.kunciLokal + '-keluar');
