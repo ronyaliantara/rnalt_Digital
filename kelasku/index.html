@@ -30,7 +30,7 @@
 <template x-if="page!=='kerja'">
   <div class="bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 text-white">
     <div class="max-w-xl mx-auto px-5 pt-6 pb-16">
-      <div class="flex items-center gap-2.5"><span class="w-11 h-11 shrink-0 rounded-xl bg-white grid place-items-center shadow-lg shadow-indigo-900/20"><img :src="logo" alt="" class="w-9 h-9 object-contain rounded-lg"></span><div><p class="font-extrabold text-lg leading-tight" x-text="namaLes"></p><p class="text-[11px] font-semibold uppercase tracking-wide text-white/75" x-text="kelas ? kelas.nama : 'Ujian online'"></p></div>
+      <div class="flex items-center gap-2.5"><span class="w-11 h-11 shrink-0 rounded-xl bg-white grid place-items-center shadow-lg shadow-indigo-900/20"><img :src="logo" alt="" class="w-9 h-9 object-contain rounded-lg"></span><div><p class="font-extrabold text-lg leading-tight" x-text="namaLes"></p><p class="text-[11px] font-semibold uppercase tracking-wide text-white/75" x-text="kelas ? kelas.nama : 'Materi & Ujian Online'"></p></div>
         <div x-show="namaGuru" class="ml-auto text-right rounded-xl bg-white/15 ring-1 ring-white/25 px-3 py-1.5"><p class="text-[10px] font-semibold uppercase tracking-wide text-white/75">Guru</p><p class="text-sm font-bold leading-tight" x-text="namaGuru"></p></div></div>
       <template x-if="saya && page==='daftar'"><p class="mt-6 text-2xl font-extrabold">Halo, <span x-text="saya.nama.split(' ')[0]"></span> 👋</p></template>
       <template x-if="page==='kode'"><p class="mt-6 text-2xl font-extrabold">Masuk ke kelas</p></template>
@@ -111,6 +111,7 @@
       <div class="mt-3 space-y-3">
         <template x-for="u in ujian" :key="u._id">
           <div class="kartu p-5">
+            <span x-show="u.jenis" class="inline-block mb-1.5 text-[11px] font-bold rounded-full px-2 py-0.5" :class="WARNA_JENIS[u.jenis]" x-text="labelJenis(u.jenis)"></span>
             <p class="font-bold text-lg leading-tight" x-text="u.judul"></p>
             <p class="text-xs text-slate-500 mt-1"><span x-text="u.soal.length"></span> soal · ⏱ <span x-text="u.durasi"></span> menit</p>
             <p x-show="u.petunjuk" class="mt-2 text-sm text-slate-600 whitespace-pre-wrap" x-text="u.petunjuk"></p>
@@ -288,7 +289,11 @@ function jenisLink(u) {
 function benih(str) { let h = 1779033703 ^ str.length; for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; } return () => { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; }
 function kocok(a, rnd) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
+const JENIS_UJIAN = [['', 'Ujian'], ['latihan', 'Latihan'], ['ulangan', 'Ulangan Harian'], ['pts', 'PTS / UTS'], ['pas', 'PAS / UAS (Semester)'], ['tryout', 'Try Out']];
+const WARNA_JENIS = { latihan: 'bg-slate-100 text-slate-600', ulangan: 'bg-indigo-100 text-indigo-700', pts: 'bg-amber-100 text-amber-800', pas: 'bg-rose-100 text-rose-700', tryout: 'bg-emerald-100 text-emerald-700' };
+const labelJenis = j => (JENIS_UJIAN.find(x => x[0] === j) || ['', ''])[1];
 function murid() { return {
+  WARNA_JENIS, labelJenis,
   demo: KDB.demo, namaLes: CFG.namaLes || 'Kelasku', namaGuru: CFG.namaGuru || '',
   logo: 'logo.svg', page: 'kode', memuat: false, sibuk: false, err: '', toastMsg: '', _toast: null,
   kode: '', kelas: null, daftarMurid: [], cari: '', saya: null, tabM: 'ujian', materi: [], mtBaca: null,

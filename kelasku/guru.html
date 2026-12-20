@@ -35,9 +35,17 @@
       <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-white/10 blur-2xl"></div>
       <div class="relative flex items-center gap-2.5"><span class="w-12 h-12 shrink-0 rounded-xl bg-white grid place-items-center shadow-lg shadow-indigo-900/20"><img :src="logo" alt="" class="w-10 h-10 object-contain rounded-lg"></span><div><p class="font-extrabold text-xl" x-text="namaLes"></p><p class="text-[11px] font-semibold uppercase tracking-wide text-white/75">Ruang Guru<span x-show="namaGuru"> · <span x-text="namaGuru"></span></span></p></div></div>
       <div class="relative mt-10 lg:mt-0">
-        <h1 class="text-3xl lg:text-5xl font-extrabold leading-[1.1] tracking-tight"><span x-text="namaLes"></span><br><span class="bg-gradient-to-r from-amber-200 via-pink-200 to-sky-200 bg-clip-text text-transparent">Ujian &amp; Materi.</span></h1>
+        <h1 class="text-3xl lg:text-5xl font-extrabold leading-[1.1] tracking-tight"><span x-text="namaLes"></span><br><span class="bg-gradient-to-r from-amber-200 via-pink-200 to-sky-200 bg-clip-text text-transparent">Materi, Ulangan &amp; Ujian Semester.</span></h1>
         <p x-show="namaGuru" class="mt-4 inline-flex items-center gap-2 rounded-full bg-white/15 ring-1 ring-white/25 px-4 py-1.5 font-semibold">👩‍🏫 Guru <span x-text="namaGuru"></span></p>
-        <p class="mt-4 text-white/85 max-w-md">Ruang ujian &amp; materi untuk les: buat kelas, masukkan nama murid, unggah soal &amp; materi, lalu bagikan satu link. Murid tidak perlu akun — sekali klik, waktu langsung berjalan.</p>
+        <p class="mt-4 text-white/85 max-w-md">Untuk sekolah, les, bimbel, TPQ &amp; kursus: buat kelas, masukkan nama murid, unggah materi dan soal, lalu bagikan satu link. Murid tidak perlu akun — sekali klik, waktu langsung berjalan.</p>
+        <div class="mt-5 flex flex-wrap gap-2 text-sm font-semibold">
+          <span class="rounded-full bg-white/15 ring-1 ring-white/25 px-3 py-1">📚 Materi</span>
+          <span class="rounded-full bg-white/15 ring-1 ring-white/25 px-3 py-1">✏️ Latihan</span>
+          <span class="rounded-full bg-white/15 ring-1 ring-white/25 px-3 py-1">📝 Ulangan Harian</span>
+          <span class="rounded-full bg-white/15 ring-1 ring-white/25 px-3 py-1">🗓️ PTS / UTS</span>
+          <span class="rounded-full bg-white/15 ring-1 ring-white/25 px-3 py-1">🎓 PAS / UAS Semester</span>
+          <span class="rounded-full bg-white/15 ring-1 ring-white/25 px-3 py-1">🏆 Try Out</span>
+        </div>
       </div>
       <p class="relative hidden lg:block text-sm text-white/70">© 2026 Kelasku</p>
     </div>
@@ -177,7 +185,7 @@
               <div class="mt-3 space-y-2">
                 <template x-for="u in dash.aktif.slice(0,5)" :key="u._id">
                   <button @click="bukaKelasId(u.kelasId)" class="w-full text-left rounded-xl border border-slate-100 hover:border-indigo-200 hover:bg-indigo-50/40 p-3 transition">
-                    <p class="font-semibold text-sm leading-snug" x-text="u.judul"></p>
+                    <p class="font-semibold text-sm leading-snug"><span x-show="u.jenis" class="mr-1 text-[10px] font-bold rounded-full px-1.5 py-0.5 align-middle" :class="WARNA_JENIS[u.jenis]" x-text="labelJenis(u.jenis)"></span><span x-text="u.judul"></span></p>
                     <p class="mt-0.5 text-xs text-slate-500"><span x-text="namaKelas(u.kelasId)"></span> · <span x-text="u.durasi"></span> menit</p>
                   </button>
                 </template>
@@ -266,6 +274,7 @@
               <div class="kartu p-4 flex flex-col sm:flex-row sm:items-center gap-3">
                 <div class="flex-1 min-w-0">
                   <div class="flex items-center gap-2 flex-wrap">
+                    <span x-show="u.jenis" class="text-[11px] font-bold rounded-full px-2 py-0.5" :class="WARNA_JENIS[u.jenis]" x-text="labelJenis(u.jenis)"></span>
                     <p class="font-bold" x-text="u.judul"></p>
                     <span class="text-[11px] font-bold rounded-full px-2 py-0.5" :class="warnaStatus(u.status)" x-text="labelStatus(u.status)"></span>
                     <span x-show="u.nilaiTerbit" class="text-[11px] font-bold rounded-full px-2 py-0.5 bg-sky-100 text-sky-700">Nilai terlihat murid</span>
@@ -408,8 +417,10 @@
         <h1 class="mt-2 text-2xl font-extrabold" x-text="ed.id ? 'Edit ujian' : 'Ujian baru'"></h1>
 
         <div class="mt-4 kartu p-5 grid sm:grid-cols-6 gap-4">
-          <label class="sm:col-span-4 text-sm font-semibold">Judul<input x-model="ed.judul" class="inp mt-1" placeholder="Latihan Pecahan — Pertemuan 3"></label>
-          <label class="sm:col-span-2 text-sm font-semibold">Durasi (menit)<input x-model.number="ed.durasi" type="number" min="1" max="600" class="inp mt-1"></label>
+          <label class="sm:col-span-2 text-sm font-semibold">Jenis
+            <select x-model="ed.jenis" class="inp mt-1"><template x-for="j in JENIS_UJIAN" :key="j[0]"><option :value="j[0]" x-text="j[0] ? j[1] : '— Pilih jenis —'" :selected="ed.jenis===j[0]"></option></template></select></label>
+          <label class="sm:col-span-3 text-sm font-semibold">Judul<input x-model="ed.judul" class="inp mt-1" placeholder="Matematika Bab 3 — Pecahan"></label>
+          <label class="sm:col-span-1 text-sm font-semibold">Menit<input x-model.number="ed.durasi" type="number" min="1" max="600" class="inp mt-1"></label>
           <label class="sm:col-span-6 text-sm font-semibold">Petunjuk untuk murid <span class="font-normal text-slate-400">(opsional)</span><textarea x-model="ed.petunjuk" rows="2" class="inp mt-1" placeholder="Kerjakan dengan jujur. Jawaban tersimpan otomatis."></textarea></label>
           <label class="sm:col-span-2 text-sm font-semibold">Status
             <select x-model="ed.status" class="inp mt-1"><option value="draft">Draf (belum terlihat)</option><option value="terbit">Terbit (bisa dikerjakan)</option><option value="ditutup">Ditutup</option></select></label>
@@ -580,7 +591,7 @@
         <button @click="kembaliDetail()" class="text-sm text-slate-500 hover:text-indigo-600">← <span x-text="kelas.nama"></span></button>
         <div class="mt-2 flex items-start justify-between gap-3 flex-wrap">
           <div><h1 class="text-2xl font-extrabold" x-text="hs.u.judul"></h1>
-            <p class="text-sm text-slate-500"><span x-text="hs.u.soal.length"></span> soal · <span x-text="hs.u.durasi"></span> menit · <span class="font-semibold" x-text="labelStatus(hs.u.status)"></span></p></div>
+            <p class="text-sm text-slate-500"><span x-show="hs.u.jenis"><span x-text="labelJenis(hs.u.jenis)"></span> · </span><span x-text="hs.u.soal.length"></span> soal · <span x-text="hs.u.durasi"></span> menit · <span class="font-semibold" x-text="labelStatus(hs.u.status)"></span></p></div>
           <div class="flex gap-2 flex-wrap">
             <button @click="muatHasil()" class="btn btn-g">↻ Muat ulang</button>
             <button @click="unduhCsv()" class="btn btn-g">Unduh Excel (CSV)</button>
@@ -903,7 +914,11 @@ function buatIkonLogo(isi, warna, huruf) {
   return c.toDataURL('image/png');
 }
 
+const JENIS_UJIAN = [['', 'Ujian'], ['latihan', 'Latihan'], ['ulangan', 'Ulangan Harian'], ['pts', 'PTS / UTS'], ['pas', 'PAS / UAS (Semester)'], ['tryout', 'Try Out']];
+const WARNA_JENIS = { latihan: 'bg-slate-100 text-slate-600', ulangan: 'bg-indigo-100 text-indigo-700', pts: 'bg-amber-100 text-amber-800', pas: 'bg-rose-100 text-rose-700', tryout: 'bg-emerald-100 text-emerald-700' };
+const labelJenis = j => (JENIS_UJIAN.find(x => x[0] === j) || ['', ''])[1];
 function guru() { return {
+  JENIS_UJIAN, WARNA_JENIS, labelJenis,
   demo: KDB.demo, namaLes: CFG.namaLes || 'Kelasku', namaGuru: CFG.namaGuru || '', page: KDB.sesi() ? 'kelas' : 'login', logo: 'logo.svg', atur: { buka: false, logo: '', ikon: '', warna: 0 }, sandi: { email: '', lama: '', baru: '', ulang: '', err: '', ok: false, sibuk: false }, IKON_LOGO, WARNA_LOGO, sibuk: false, memuat: false, toastMsg: '', _toast: null,
   lEmail: '', lPass: '', lErr: '',
   kelasList: [], dash: { per: {}, aktif: [] }, kelas: null, salinU: { buka: false, u: null, pilih: [], baru: '' },
@@ -1019,7 +1034,7 @@ function guru() { return {
   async muatRingkas() {
     try {
       const [U, M] = await Promise.all([
-        KDB.list('ujian', ['kelasId', 'judul', 'status', 'durasi', 'dibuat']),
+        KDB.list('ujian', ['kelasId', 'jenis', 'judul', 'status', 'durasi', 'dibuat']),
         Promise.all(this.kelasList.map(k => KDB.list(`kelas/${k._id}/murid`, ['nama']).then(L => [k._id, L.length]).catch(() => [k._id, 0])))
       ]);
       const per = {}; this.kelasList.forEach(k => per[k._id] = { murid: 0, ujian: 0, terbit: 0 });
@@ -1122,13 +1137,13 @@ function guru() { return {
   // ---------- editor ujian ----------
   soalBaru(tipe) { return { id: acakId(8), tipe, teks: '', gambar: '', opsi: tipe === 'pg' ? ['', '', '', ''] : [], opsiGambar: [], kunci: tipe === 'pg' ? null : '', poin: tipe === 'esai' ? 10 : 1 }; },
   ujianBaru() {
-    this.ed = { id: null, judul: '', durasi: 30, petunjuk: '', status: 'draft', acak: false, aman: true, batasKeluar: 3, nilaiTerbit: false, soal: [this.soalBaru('pg')] };
+    this.ed = { id: null, jenis: '', judul: '', durasi: 30, petunjuk: '', status: 'draft', acak: false, aman: true, batasKeluar: 3, nilaiTerbit: false, soal: [this.soalBaru('pg')] };
     this.page = 'edit'; scrollTo(0, 0);
   },
   async editUjian(u) {
     try {
       const k = (await KDB.get('kunci/' + u._id)) || { kunci: {} };
-      this.ed = { id: u._id, judul: u.judul, durasi: u.durasi, petunjuk: u.petunjuk || '', status: u.status, acak: !!u.acak, aman: u.aman !== false, batasKeluar: u.batasKeluar ?? 3, nilaiTerbit: !!u.nilaiTerbit, dibuat: u.dibuat,
+      this.ed = { id: u._id, jenis: u.jenis || '', judul: u.judul, durasi: u.durasi, petunjuk: u.petunjuk || '', status: u.status, acak: !!u.acak, aman: u.aman !== false, batasKeluar: u.batasKeluar ?? 3, nilaiTerbit: !!u.nilaiTerbit, dibuat: u.dibuat,
         soal: (u.soal || []).map(s => ({ ...s, opsi: [...(s.opsi || [])], opsiGambar: [...(s.opsiGambar || [])], kunci: (k.kunci || {})[s.id] ?? (s.tipe === 'pg' ? null : '') })) };
       this.page = 'edit'; scrollTo(0, 0);
     } catch (e) { this.gagal(e); }
@@ -1419,7 +1434,7 @@ function guru() { return {
       return o;
     });
     const kunci = {}; E.soal.forEach(s => { if (s.tipe === 'pg') kunci[s.id] = s.kunci; else { const k = String(s.kunci ?? '').trim(); if (s.tipe === 'isian' || k) kunci[s.id] = k; } });
-    const data = { kelasId: this.kelas._id, judul: E.judul.trim(), petunjuk: E.petunjuk.trim(), durasi: E.durasi, status: E.status, tampil: E.status !== 'draft',
+    const data = { kelasId: this.kelas._id, jenis: E.jenis || '', judul: E.judul.trim(), petunjuk: E.petunjuk.trim(), durasi: E.durasi, status: E.status, tampil: E.status !== 'draft',
       acak: !!E.acak, aman: !!E.aman, batasKeluar: Math.max(0, Math.min(20, Math.round(+E.batasKeluar || 0))), nilaiTerbit: !!E.nilaiTerbit, soal, dibuat: E.dibuat || new Date().toISOString(), diubah: new Date().toISOString() };
     if (JSON.stringify(data).length > (KDB.robot ? 1800000 : KDB.sheet ? 2000000 : 950000)) return this.toast('Ujian terlalu besar (gambar terlalu banyak). Kurangi gambar atau pecah jadi 2 ujian.');
     if (E.status === 'terbit' && !E.id && !this.cekKapasitas()) return;
