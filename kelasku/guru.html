@@ -53,64 +53,12 @@
             </button>
             <p x-show="lErr" class="bg-rose-50 text-rose-700 rounded-xl px-3 py-2" x-text="lErr"></p>
             <p class="text-xs text-slate-500">Pakai akun Google (Gmail) yang Anda daftarkan ke admin. Saat pertama kali masuk, centang izin <b>Google Drive</b>: Kelasku membuat satu Google Sheet di Drive Anda untuk menyimpan semua data.</p>
+            <p class="text-xs text-slate-400">Dengan masuk, Anda menyetujui <a href="ketentuan.html" target="_blank" rel="noopener" class="underline">Ketentuan Penggunaan</a> &amp; <a href="privasi.html" target="_blank" rel="noopener" class="underline">Kebijakan Privasi</a>.</p>
           </div>
         </template>
         <template x-if="sheet && !robot">
           <div class="mt-5 space-y-3 text-sm">
-            <p>Ruang Guru dibuka dari'
-Ganti "  sheet: KDB.sheet, lis: { status: '' }," "  sheet: KDB.sheet, robot: !!KDB.robot, lis: { status: '' }, profil: { namaLes: '', namaGuru: '', sibuk: false },"
-Ganti "    if (KDB.sheet) {
-      if (!KDB.skrip()) this.lErr" "    if (KDB.robot) { if (KDB.sesi()) this.muatLisensi(); else KDB.siapGoogle().catch(() => {}); }
-    else if (KDB.sheet) {
-      if (!KDB.skrip()) this.lErr"
-Ganti "    if (L.status === 'tidak-sah' || L.status === 'tidak-ada') return '<b>Lisensi belum" "    if ((L.status === 'tidak-sah' || L.status === 'tidak-ada') && this.robot) return '<b>Akun ini belum terdaftar sebagai pelanggan Kelasku.</b> Hubungi admin.';
-    if (L.status === 'tidak-sah' || L.status === 'tidak-ada') return '<b>Lisensi belum"
-Ganti "this.sandi = { email: (KDB.sesi() || {}).email || ''," "this.profil = { namaLes: this.namaLes, namaGuru: this.namaGuru, sibuk: false }; this.sandi = { email: (KDB.sesi() || {}).email || '',"
-Ganti "  toast(m) { this.toastMsg = m;" @"
-  async simpanProfil() {
-    const P = this.profil, namaLes = P.namaLes.replace(/\s+/g, ' ').trim().slice(0, 80), namaGuru = P.namaGuru.replace(/\s+/g, ' ').trim().slice(0, 80);
-    if (!namaLes) return this.toast('Isi nama les / sekolah.');
-    P.sibuk = true;
-    try { await KDB.set('pengaturan/profil', { namaLes, namaGuru }); this.namaLes = namaLes; this.namaGuru = namaGuru; document.title = 'Kelasku — ' + namaLes; this.toast('Nama disimpan — tampil juga di halaman murid'); }
-    catch (e) { this.gagal(e); } finally { P.sibuk = false; }
-  },
-  linkSheet() { return this.lis.sheet ? 'https://docs.google.com/spreadsheets/d/' + this.lis.sheet + '/edit' : ''; },
-  toast(m) { this.toastMsg = m;
-"@
-Ganti "  async masuk() {
-    this.sibuk = true; this.lErr = '';" @"
-  async masukGoogle() {
-    this.sibuk = true; this.lErr = '';
-    try { await KDB.masukGoogle(); this.page = 'kelas'; this.muatLisensi(); this.muatLogo(); this.muatKelas(); }
-    catch (e) { this.lErr = KDB.pesanError(e); } finally { this.sibuk = false; }
-  },
-  async masuk() {
-    this.sibuk = true; this.lErr = '';
-"@
-Ganti "(KDB.sheet ? 2000000 : 950000)" "(KDB.robot ? 1800000 : KDB.sheet ? 2000000 : 950000)"
-Ganti "    if (!KDB.sheet) return true;
-    const n = (this.murid" "    if (!KDB.sheet || KDB.robot) return true;   // robot menampung banyak murid bersamaan
-    const n = (this.murid"
-Ganti '    <p class="font-extrabold text-lg">⚙ Pengaturan</p>
-    <p class="mt-3 font-extrabold">🖼 Logo</p>' @'
-    <p class="font-extrabold text-lg">⚙ Pengaturan</p>
-    <template x-if="robot">
-      <div class="mt-3 mb-6 border-b border-slate-200 pb-5">
-        <p class="font-extrabold">🏫 Nama les &amp; guru</p>
-        <p class="text-sm text-slate-500 mt-1">Tampil di halaman guru dan halaman murid.</p>
-        <div class="mt-3 space-y-3">
-          <div><label class="text-sm font-semibold" for="pNamaLes">Nama les / sekolah</label><input id="pNamaLes" x-model="profil.namaLes" maxlength="80" class="inp mt-1.5" placeholder="mis. Bimbel Cerdas"></div>
-          <div><label class="text-sm font-semibold" for="pNamaGuru">Nama guru <span class="font-normal text-slate-400">(boleh kosong)</span></label><input id="pNamaGuru" x-model="profil.namaGuru" maxlength="80" class="inp mt-1.5" placeholder="mis. Bu Rina"></div>
-        </div>
-        <div class="mt-3 flex justify-end"><button type="button" @click="simpanProfil()" :disabled="profil.sibuk" class="btn btn-p" x-text="profil.sibuk ? 'Menyimpan…' : 'Simpan nama'"></button></div>
-        <p class="mt-5 font-extrabold">📄 Data di Google Sheet Anda</p>
-        <p class="text-sm text-slate-500 mt-1">Semua data Kelasku disalin otomatis ke Google Sheet di Drive Anda (biasanya kurang dari 1 menit).</p>
-        <p x-show="lis.antri" class="mt-2 text-xs text-slate-500"><span x-text="lis.antri"></span> perubahan menunggu disalin.</p>
-        <p x-show="lis.galat" class="mt-2 text-xs text-amber-700">Penyalinan ke Sheet sedang tertunda. Data tetap aman dan akan disalin otomatis.</p>
-        <a x-show="lis.sheet" :href="linkSheet()" target="_blank" rel="noopener" class="btn btn-g mt-3">Buka Google Sheet saya ↗</a>
-      </div>
-    </template>
-    <p class="mt-3 font-extrabold">🖼 Logo</p> <b>Google Sheet Kelasku</b> milik Anda:</p>
+            <p>Ruang Guru dibuka dari <b>Google Sheet Kelasku</b> milik Anda:</p>
             <ol class="list-decimal pl-5 space-y-1 text-slate-700">
               <li>Buka Google Sheet Kelasku Anda.</li>
               <li>Klik menu <b>📘 Kelasku</b> → <b>3. Buka Ruang Guru</b>.</li>
@@ -820,6 +768,25 @@ Kunci: 12          ← tanpa pilihan = isian singkat
 <div x-show="atur.buka" class="fixed inset-0 z-50 bg-slate-900/40 grid place-items-center p-4" @keydown.escape.window="atur.buka=false">
   <div class="w-full max-w-lg bg-white rounded-2xl p-6 shadow-xl max-h-[92vh] overflow-y-auto">
     <p class="font-extrabold text-lg">⚙ Pengaturan</p>
+    <template x-if="robot">
+      <div class="mt-3 mb-6 border-b border-slate-200 pb-5">
+        <p class="font-extrabold">🏫 Nama les &amp; guru</p>
+        <p class="text-sm text-slate-500 mt-1">Tampil di halaman guru dan halaman murid.</p>
+        <div class="mt-3 space-y-3">
+          <div><label class="text-sm font-semibold" for="pNamaLes">Nama les / sekolah</label><input id="pNamaLes" x-model="profil.namaLes" maxlength="80" class="inp mt-1.5" placeholder="mis. Bimbel Cerdas"></div>
+          <div><label class="text-sm font-semibold" for="pNamaGuru">Nama guru <span class="font-normal text-slate-400">(boleh kosong)</span></label><input id="pNamaGuru" x-model="profil.namaGuru" maxlength="80" class="inp mt-1.5" placeholder="mis. Bu Rina"></div>
+        </div>
+        <div class="mt-3 flex justify-end"><button type="button" @click="simpanProfil()" :disabled="profil.sibuk" class="btn btn-p" x-text="profil.sibuk ? 'Menyimpan…' : 'Simpan nama'"></button></div>
+        <p class="mt-5 font-extrabold">📄 Data di Google Sheet Anda</p>
+        <p class="text-sm text-slate-500 mt-1">Semua data Kelasku disalin otomatis ke Google Sheet di Drive Anda (biasanya kurang dari 1 menit).</p>
+        <p x-show="lis.antri" class="mt-2 text-xs text-slate-500"><span x-text="lis.antri"></span> perubahan menunggu disalin.</p>
+        <p x-show="lis.galat" class="mt-2 text-xs text-amber-700">Penyalinan ke Sheet sedang tertunda. Data tetap aman dan akan disalin otomatis.</p>
+        <a x-show="lis.sheet" :href="linkSheet()" target="_blank" rel="noopener" class="btn btn-g mt-3">Buka Google Sheet saya ↗</a>
+        <p class="mt-5 font-extrabold">🔒 Keamanan</p>
+        <p class="text-sm text-slate-500 mt-1">HP atau laptop hilang? Keluarkan semua perangkat, termasuk yang ini, lalu masuk lagi dengan Google.</p>
+        <button type="button" @click="keluarSemua()" :disabled="sibuk" class="btn btn-d mt-3">Keluarkan semua perangkat</button>
+      </div>
+    </template>
     <p class="mt-3 font-extrabold">🖼 Logo</p>
     <p class="text-sm text-slate-500 mt-1">Logo tampil di halaman guru, halaman murid, dan ikon tab browser.</p>
     <div class="mt-5 flex items-center gap-4">
@@ -948,9 +915,10 @@ function guru() { return {
   gameList: [], memuatGame: false, fGame: { buka: false, judul: '', url: '', err: '' },
 
   get email() { const s = KDB.sesi(); return s ? s.email : ''; },
-  sheet: KDB.sheet, lis: { status: '' }, kontak: String(CFG.kontakAdmin || '').replace(/\D/g, ''),
+  sheet: KDB.sheet, robot: !!KDB.robot, lis: { status: '' }, profil: { namaLes: '', namaGuru: '', sibuk: false }, kontak: String(CFG.kontakAdmin || '').replace(/\D/g, ''),
   init() {
-    if (KDB.sheet) {
+    if (KDB.robot) { if (KDB.sesi()) this.muatLisensi(); else KDB.siapGoogle().catch(() => {}); }
+    else if (KDB.sheet) {
       if (!KDB.skrip()) this.lErr = 'Alamat Sheet belum dikenali di perangkat ini. Buka lewat menu Kelasku di Google Sheet.';
       else this.muatLisensi();
     }
@@ -978,6 +946,7 @@ function guru() { return {
     if (L.status === 'tenggang') return `<b>Langganan sudah berakhir ${t}.</b> Masa tenggang ${L.tenggangHari} hari: semua masih bisa dipakai. Setelah itu Kelasku menjadi <b>baca saja</b>.`;
     if (L.status === 'habis') return `<b>Langganan habis sejak ${t}.</b> Data Anda aman dan masih bisa dilihat, tetapi belum bisa menambah/mengubah atau memulai ujian baru.`;
     if (L.status === 'dicabut') return '<b>Lisensi dinonaktifkan admin.</b> Hubungi admin.';
+    if ((L.status === 'tidak-sah' || L.status === 'tidak-ada') && this.robot) return '<b>Akun ini belum terdaftar sebagai pelanggan Kelasku.</b> Hubungi admin.';
     if (L.status === 'tidak-sah' || L.status === 'tidak-ada') return '<b>Lisensi belum terpasang atau tidak sah.</b> Pasang dari Google Sheet: menu Kelasku → 1. Pasang / ganti lisensi.';
     return '';
   },
@@ -985,7 +954,7 @@ function guru() { return {
   // ---------- pengaturan logo (disimpan di pengaturan/umum, dibaca juga oleh halaman murid) ----------
   async muatLogo() { try { const p = await KDB.get('pengaturan/umum'); this.pasangLogo(p && p.logo); } catch (e) { /* tetap logo bawaan */ } },
   pasangLogo(src) { this.logo = src || 'logo.svg'; const l = document.querySelector('link[rel=icon]'); if (l) { l.removeAttribute('type'); l.href = this.logo; } },
-  bukaAtur() { if (this.robot) this.muatLisensi(); this.atur = { buka: true, logo: this.logo === 'logo.svg' ? '' : this.logo, ikon: '', warna: 0 }; this.sandi = { email: (KDB.sesi() || {}).email || '', lama: '', baru: '', ulang: '', err: '', ok: false, sibuk: false }; },
+  bukaAtur() { if (this.robot) this.muatLisensi(); this.profil = { namaLes: this.namaLes, namaGuru: this.namaGuru, sibuk: false }; this.atur = { buka: true, logo: this.logo === 'logo.svg' ? '' : this.logo, ikon: '', warna: 0 }; this.sandi = { email: (KDB.sesi() || {}).email || '', lama: '', baru: '', ulang: '', err: '', ok: false, sibuk: false }; },
   async simpanSandi() {
     const S = this.sandi; S.err = ''; S.ok = false;
     if (S.baru.length < 8) { S.err = 'Kata sandi baru minimal 8 karakter.'; return; }
@@ -1004,6 +973,20 @@ function guru() { return {
     try { await KDB.set('pengaturan/umum', { logo: this.atur.logo || '' }); this.pasangLogo(this.atur.logo); this.atur.buka = false; this.toast(this.atur.logo ? 'Logo disimpan — tampil juga di halaman murid' : 'Kembali ke logo bawaan'); }
     catch (e) { this.gagal(e); } finally { this.sibuk = false; }
   },
+  async simpanProfil() {
+    const P = this.profil, namaLes = P.namaLes.replace(/\s+/g, ' ').trim().slice(0, 80), namaGuru = P.namaGuru.replace(/\s+/g, ' ').trim().slice(0, 80);
+    if (!namaLes) return this.toast('Isi nama les / sekolah.');
+    P.sibuk = true;
+    try { await KDB.set('pengaturan/profil', { namaLes, namaGuru }); this.namaLes = namaLes; this.namaGuru = namaGuru; document.title = 'Kelasku — ' + namaLes; this.toast('Nama disimpan — tampil juga di halaman murid'); }
+    catch (e) { this.gagal(e); } finally { P.sibuk = false; }
+  },
+  async keluarSemua() {
+    if (!confirm('Keluarkan Kelasku dari SEMUA HP dan laptop, termasuk yang ini? Setelah itu masuk lagi dengan Google.')) return;
+    this.sibuk = true;
+    try { await KDB.keluarSemua(); this.atur.buka = false; this.keluar(); this.lErr = 'Semua perangkat sudah dikeluarkan. Silakan masuk lagi.'; }
+    catch (e) { this.gagal(e); } finally { this.sibuk = false; }
+  },
+  linkSheet() { return this.lis.sheet ? 'https://docs.google.com/spreadsheets/d/' + this.lis.sheet + '/edit' : ''; },
   toast(m) { this.toastMsg = m; clearTimeout(this._toast); this._toast = setTimeout(() => this.toastMsg = '', 3200); },
   gagal(e) { console.error(e); this.toast(KDB.pesanError(e)); if (/TOKEN_EXPIRED|INVALID_REFRESH|SESI_HABIS/.test(String(e.message))) this.keluar(); if (/LISENSI_HABIS/.test(String(e.message)) && KDB.sheet) this.muatLisensi(); },
   linkMurid(k) { return new URL('./?k=' + k + (KDB.sheet ? '&s=' + KDB.skrip() : ''), location.href).href; },
@@ -1013,6 +996,11 @@ function guru() { return {
   fmtJam,
 
   // ---------- login ----------
+  async masukGoogle() {
+    this.sibuk = true; this.lErr = '';
+    try { await KDB.masukGoogle(); this.page = 'kelas'; this.muatLisensi(); this.muatLogo(); this.muatKelas(); }
+    catch (e) { this.lErr = KDB.pesanError(e); } finally { this.sibuk = false; }
+  },
   async masuk() {
     this.sibuk = true; this.lErr = '';
     try { await KDB.masuk(this.lEmail.trim(), this.lPass); this.page = 'kelas'; this.muatKelas(); }
@@ -1433,7 +1421,7 @@ function guru() { return {
     const kunci = {}; E.soal.forEach(s => { if (s.tipe === 'pg') kunci[s.id] = s.kunci; else { const k = String(s.kunci ?? '').trim(); if (s.tipe === 'isian' || k) kunci[s.id] = k; } });
     const data = { kelasId: this.kelas._id, judul: E.judul.trim(), petunjuk: E.petunjuk.trim(), durasi: E.durasi, status: E.status, tampil: E.status !== 'draft',
       acak: !!E.acak, aman: !!E.aman, batasKeluar: Math.max(0, Math.min(20, Math.round(+E.batasKeluar || 0))), nilaiTerbit: !!E.nilaiTerbit, soal, dibuat: E.dibuat || new Date().toISOString(), diubah: new Date().toISOString() };
-    if (JSON.stringify(data).length > (KDB.sheet ? 2000000 : 950000)) return this.toast('Ujian terlalu besar (gambar terlalu banyak). Kurangi gambar atau pecah jadi 2 ujian.');
+    if (JSON.stringify(data).length > (KDB.robot ? 1800000 : KDB.sheet ? 2000000 : 950000)) return this.toast('Ujian terlalu besar (gambar terlalu banyak). Kurangi gambar atau pecah jadi 2 ujian.');
     if (E.status === 'terbit' && !E.id && !this.cekKapasitas()) return;
     this.sibuk = true;
     try {
@@ -1453,7 +1441,7 @@ function guru() { return {
   },
   // Kelasku Langganan (Google Sheet): ±30 murid bisa menyimpan jawaban pada saat yang sama per guru.
   cekKapasitas() {
-    if (!KDB.sheet) return true;
+    if (!KDB.sheet || KDB.robot) return true;   // robot menampung banyak murid bersamaan
     const n = (this.murid || []).length;
     if (n > 40) return confirm(`Kelas ini berisi ${n} murid. Google Sheet hanya kuat ±30 murid mengerjakan BERSAMAAN.\n\nSaran: bagi menjadi beberapa sesi (mis. sesi 1 absen 1–30, sesi 2 sisanya) dan minta murid mulai bergantian.\n\nTetap terbitkan?`);
     if (n > 30) return confirm(`Kelas ini berisi ${n} murid (batas nyaman ±30 bersamaan). Jawaban tetap aman, tetapi penyimpanan bisa sedikit tertunda saat semua menekan bersamaan.\n\nTetap terbitkan?`);

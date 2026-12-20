@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kebijakan Privasi — Kelasku</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<style>
+  body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #1e293b; background: #f8fafc; line-height: 1.65; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
+  .kartu { background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 28px 26px; }
+  h1 { font-size: 1.7rem; margin: 0 0 4px; } h2 { font-size: 1.1rem; margin: 28px 0 6px; }
+  .tgl { color: #64748b; font-size: .9rem; margin: 0 0 18px; }
+  a { color: #4f46e5; } ul { padding-left: 20px; } li { margin: 4px 0; }
+  .atas { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; font-weight: 800; }
+  .atas img { width: 36px; height: 36px; }
+  .catat { background: #eef2ff; border-radius: 12px; padding: 12px 14px; }
+  footer { text-align: center; color: #94a3b8; font-size: .85rem; margin-top: 24px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="atas"><img src="logo.svg" alt=""> Kelasku</div>
+  <div class="kartu">
+    <h1>Kebijakan Privasi</h1>
+    <p class="tgl">Berlaku sejak 20 Desember 2026</p>
+    <p>Kebijakan ini menjelaskan data apa yang dipakai <b>Kelasku</b> (disediakan oleh <b>RNALT Digital</b>, rnaltdigital.my.id), untuk apa, dan bagaimana kami menjaganya.</p>
+
+    <h2>1. Data dari akun Google guru</h2>
+    <p>Saat guru menekan <b>"Masuk dengan Google"</b>, Kelasku meminta izin:</p>
+    <ul>
+      <li><b>Alamat email Google</b>: hanya untuk mencocokkan dengan daftar pelanggan. Email dicatat admin di daftar pelanggan saat pembelian; robot Kelasku hanya menyimpan sidik acak (hash) dari email, bukan email itu sendiri. Email tidak ditampilkan kepada murid.</li>
+      <li><b>Google Drive — hanya file yang dibuat Kelasku</b> (izin <code>drive.file</code>): untuk membuat <b>satu Google Sheet "Kelasku"</b> di Drive guru dan membagikannya ke akun robot Kelasku. Kelasku <b>tidak bisa melihat, membaca, atau mengubah file lain</b> di Drive Anda.</li>
+    </ul>
+    <p>Kami tidak meminta kata sandi Google, tidak membaca Gmail, kontak, atau kalender, dan tidak memasang iklan.</p>
+
+    <h2>2. Data yang disimpan Kelasku</h2>
+    <ul>
+      <li>Data yang diisi guru: nama les/guru, kelas, nama murid, soal, kunci jawaban, materi, logo, dan absen.</li>
+      <li>Data dari murid: jawaban ujian, waktu mulai/selesai, dan catatan keluar dari layar ujian (untuk pengawasan ujian). Murid tidak membuat akun dan tidak dimintai email.</li>
+    </ul>
+
+    <h2>3. Di mana data disimpan</h2>
+    <ul>
+      <li><b>Google Sheet di Google Drive guru</b>: salinan lengkap semua data, milik guru.</li>
+      <li><b>Robot Kelasku di Cloudflare</b>: salinan kerja agar Kelasku cepat dan murid bisa mengerjakan bersamaan. Hanya dipakai untuk menjalankan Kelasku.</li>
+      <li>Di perangkat (browser): tanda masuk guru dan pilihan nama murid, agar tidak perlu memilih ulang.</li>
+    </ul>
+
+    <h2>4. Siapa yang bisa melihat data</h2>
+    <ul>
+      <li><b>Guru</b>: semua data les miliknya.</li>
+      <li><b>Murid</b> (lewat link dari guru): hanya nama kelas, daftar nama murid di kelasnya, ujian dan materi yang diterbitkan, serta nilainya sendiri bila guru mengizinkan. <b>Kunci jawaban tidak pernah dikirim ke murid.</b></li>
+      <li><b>Kami</b>: tidak membuka isi data les kecuali diminta guru untuk membantu memperbaiki masalah, atau bila diwajibkan hukum.</li>
+    </ul>
+    <p>Kami <b>tidak menjual, menyewakan, atau membagikan</b> data kepada pihak lain untuk iklan atau tujuan apa pun di luar menjalankan Kelasku.</p>
+
+    <h2>5. Penggunaan data Google</h2>
+    <p class="catat">Pemakaian dan pemindahan informasi yang diterima Kelasku dari Google API mematuhi <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Kebijakan Data Pengguna Layanan Google API</a>, termasuk persyaratan <i>Limited Use</i>.</p>
+
+    <h2>6. Lama penyimpanan dan penghapusan</h2>
+    <ul>
+      <li>Google Sheet di Drive guru tetap ada selama guru tidak menghapusnya, juga setelah langganan berakhir.</li>
+      <li>Salinan di robot Kelasku disimpan selama langganan aktif. Guru dapat meminta salinan ini <b>dihapus</b> kapan saja lewat WhatsApp admin; data di Google Sheet guru tidak ikut terhapus.</li>
+      <li>Guru dapat mencabut izin Kelasku kapan saja di <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">myaccount.google.com/permissions</a>. Setelah itu, guru tidak bisa masuk sampai memberi izin lagi.</li>
+    </ul>
+
+    <h2>7. Keamanan</h2>
+    <p>Semua koneksi memakai HTTPS. Lisensi ditandatangani secara digital, akses guru memakai tanda masuk yang ditandatangani robot, dan aturan akses murid diperiksa di server, bukan di browser.</p>
+
+    <h2>8. Anak-anak</h2>
+    <p>Murid dapat berusia di bawah umur. Kelasku tidak meminta data pribadi dari murid selain nama yang diisi guru. Guru/lembaga bertanggung jawab memperoleh persetujuan orang tua bila diperlukan.</p>
+
+    <h2>9. Perubahan dan kontak</h2>
+    <p>Kebijakan ini dapat diperbarui; tanggal berlaku di atas akan diganti. Pertanyaan, permintaan salinan, atau penghapusan data: hubungi admin Kelasku lewat <a id="wa" href="https://rnaltdigital.my.id" target="_blank" rel="noopener">WhatsApp admin</a>.</p>
+  </div>
+  <footer>© 2026 Kelasku · <a href="ketentuan.html">Ketentuan Penggunaan</a> · <a href="guru.html">Ruang Guru</a></footer>
+</main>
+<script src="config.js"></script>
+<script>
+  try { const wa = String((window.KELASKU_CONFIG || {}).kontakAdmin || '').replace(/\D/g, ''); if (wa) document.getElementById('wa').href = 'https://wa.me/' + wa; } catch (e) { }
+</script>
+</body>
+</html>

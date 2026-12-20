@@ -274,6 +274,7 @@
     skrip = j.r.g; localStorage.setItem('kelasku-les', skrip); localStorage.removeItem('kelasku-lisensi');
   }
   const gs = lewatRpc(ROBOT ? rpcRobot : rpcGs, 100);
+  async function keluarSemua() { await rpcRobot('k_keluar_semua', {}); sesi = null; simpanSesi(); }
   const b64u = s => { s = String(s).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
   // Info les + status langganan. Tanda tangan lisensi juga diperiksa di sini (kunci publik penjual di config.js).
   async function info() {
@@ -355,6 +356,6 @@
   const ACAK = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const idAcak = (n = 12) => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => ACAK[b % ACAK.length]).join('');
 
-  window.KDB = { demo: DEMO, supabase: SUPA, sheet: SHEET, robot: ROBOT, masukGoogle, siapGoogle, ...(DEMO ? demo : SHEET ? gs : SUPA ? supa : fire), masuk, keluar, gantiSandi, sesi: () => sesi, pesanError, idAcak,
+  window.KDB = { demo: DEMO, supabase: SUPA, sheet: SHEET, robot: ROBOT, masukGoogle, siapGoogle, keluarSemua, ...(DEMO ? demo : SHEET ? gs : SUPA ? supa : fire), masuk, keluar, gantiSandi, sesi: () => sesi, pesanError, idAcak,
     info, skrip: () => skrip };
 })();
