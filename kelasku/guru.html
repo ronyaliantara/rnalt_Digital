@@ -439,6 +439,7 @@
             <label class="btn btn-g cursor-pointer" :class="sibuk && 'opacity-50 pointer-events-none'">📄 Impor Word<input type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="hidden" @change="imporWord($event)"></label>
             <button @click="unduhWordEditor()" class="btn btn-g">⬇ Unduh Word</button>
             <button @click="impor={buka:true,teks:''}" class="btn btn-g">📋 Tempel teks</button>
+            <button @click="bukaAI('ujian')" class="btn btn-p">✨ Buat soal dengan AI</button>
           </div>
         </div>
 
@@ -524,8 +525,9 @@
 
         <div class="mt-6 flex items-center justify-between gap-2 flex-wrap">
           <p class="font-bold">Isi materi (<span x-text="mat.bagian.length"></span> bagian)</p>
-          <p class="text-xs text-slate-500">Susun bagian teks/gambar dan link sesuai urutan belajar. Gunakan ▲▼ untuk mengatur urutan.</p>
+          <button @click="bukaAI('materi')" class="btn btn-p">✨ Buat materi dengan AI</button>
         </div>
+        <p class="mt-1 text-xs text-slate-500">Susun bagian teks/gambar dan link sesuai urutan belajar. Gunakan ▲▼ untuk mengatur urutan.</p>
 
         <div class="mt-3 space-y-4">
           <template x-for="(b,i) in mat.bagian" :key="b.id">
@@ -720,6 +722,104 @@
     <label class="mt-4 block text-sm font-semibold">Buat kelas baru sekaligus <span class="font-normal text-slate-400">(opsional, satu nama per baris)</span>
       <textarea x-model="salinU.baru" rows="2" class="inp mt-1" placeholder="Kelas 7B&#10;Kelas 7C"></textarea></label>
     <div class="mt-5 flex justify-end gap-2"><button @click="salinU.buka=false" class="btn btn-g">Batal</button><button @click="salinKeKelas()" :disabled="sibuk" class="btn btn-p" x-text="sibuk ? 'Menyalin…' : 'Salin'"></button></div>
+  </div>
+</div>
+
+<!-- ✨ buat soal / materi dengan AI (ChatGPT, Gemini, Claude) -->
+<div x-show="ai.buka" x-cloak class="fixed inset-0 z-50 bg-slate-900/40 grid place-items-center p-3 sm:p-4" @keydown.escape.window="ai.buka=false">
+  <div class="w-full max-w-2xl bg-white rounded-2xl p-5 sm:p-6 shadow-xl max-h-[94vh] overflow-y-auto">
+    <div class="flex items-start gap-3">
+      <div class="flex-1 min-w-0">
+        <p class="font-extrabold text-lg" x-text="ai.mode==='ujian' ? '✨ Buat soal ujian dengan AI' : '✨ Buat materi dengan AI'"></p>
+        <p class="text-sm text-slate-500 mt-0.5">Pakai ChatGPT, Gemini, atau Claude milik Anda sendiri (gratis). Kelasku menyiapkan perintahnya, lalu membaca jawabannya otomatis.</p>
+      </div>
+      <button @click="ai.buka=false" class="text-slate-400 hover:text-slate-700 text-xl leading-none px-1" title="Tutup">✕</button>
+    </div>
+    <div class="mt-4 grid grid-cols-2 gap-1 bg-slate-100 rounded-xl p-1 text-sm font-semibold">
+      <button @click="ai.langkah=1" class="rounded-lg py-2" :class="ai.langkah===1 ? 'bg-white shadow text-indigo-700' : 'text-slate-500'">1. Siapkan perintah</button>
+      <button @click="ai.langkah=2" class="rounded-lg py-2" :class="ai.langkah===2 ? 'bg-white shadow text-indigo-700' : 'text-slate-500'">2. Tempel jawaban AI</button>
+    </div>
+
+    <!-- langkah 1 -->
+    <div x-show="ai.langkah===1" class="mt-4" x-effect="ai.perintah = aiPerintah()">
+      <div class="grid sm:grid-cols-2 gap-3 text-sm">
+        <label class="font-semibold">Kelas / jenjang<input x-model="ai.kelas" list="aiKelas" class="inp mt-1" placeholder="mis. Kelas 5 SD / Kelas 8 SMP / Umum"></label>
+        <label class="font-semibold">Mata pelajaran<input x-model="ai.mapel" list="aiMapel" class="inp mt-1" placeholder="mis. Matematika, IPA, Bahasa Inggris"></label>
+        <label class="sm:col-span-2 font-semibold">Materi / topik<input x-model="ai.topik" class="inp mt-1" placeholder="mis. Pecahan senilai / Sistem pernapasan"></label>
+        <label class="font-semibold">Kurikulum<select x-model="ai.kurikulum" class="inp mt-1"><template x-for="k in ['Kurikulum Merdeka','Kurikulum 2013','Kurikulum Madrasah Diniyah','Kurikulum pesantren / kitab','Bebas (sesuai topik)']" :key="k"><option :value="k" x-text="k"></option></template></select></label>
+        <label class="font-semibold">Bahasa<select x-model="ai.bahasa" class="inp mt-1"><template x-for="k in ['Indonesia','Arab','Indonesia dengan istilah Arab','Inggris','Jawa']" :key="k"><option :value="k" x-text="k"></option></template></select></label>
+        <template x-if="ai.mode==='ujian'">
+          <div class="sm:col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <label class="font-semibold">Pilihan ganda<input x-model.number="ai.pg" type="number" min="0" max="50" class="inp mt-1"></label>
+            <label class="font-semibold">Jumlah pilihan<select x-model.number="ai.opsi" class="inp mt-1"><option :value="3">3 (A–C)</option><option :value="4">4 (A–D)</option><option :value="5">5 (A–E)</option></select></label>
+            <label class="font-semibold">Isian singkat<input x-model.number="ai.isian" type="number" min="0" max="30" class="inp mt-1"></label>
+            <label class="font-semibold">Esai / uraian<input x-model.number="ai.esai" type="number" min="0" max="20" class="inp mt-1"></label>
+            <label class="col-span-2 sm:col-span-4 font-semibold">Tingkat kesulitan<select x-model="ai.sulit" class="inp mt-1"><template x-for="k in ['campuran (mudah, sedang, sulit)','mudah','sedang','sulit (HOTS / bernalar)']" :key="k"><option :value="k" x-text="k"></option></template></select></label>
+          </div>
+        </template>
+        <template x-if="ai.mode==='materi'">
+          <div class="sm:col-span-2 grid grid-cols-2 gap-3">
+            <label class="font-semibold">Panjang<select x-model="ai.panjang" class="inp mt-1"><option value="singkat">Singkat</option><option value="sedang">Sedang</option><option value="lengkap">Lengkap</option></select></label>
+            <label class="font-semibold">Jumlah bagian<input x-model.number="ai.bagian" type="number" min="1" max="12" class="inp mt-1"></label>
+            <label class="flex items-center gap-2 font-semibold"><input type="checkbox" x-model="ai.contoh" class="w-4 h-4"> Sertakan contoh</label>
+            <label class="flex items-center gap-2 font-semibold"><input type="checkbox" x-model="ai.latihan" class="w-4 h-4"> Latihan di akhir</label>
+          </div>
+        </template>
+        <label class="sm:col-span-2 font-semibold">Catatan tambahan <span class="font-normal text-slate-400">(opsional)</span><textarea x-model="ai.catatan" rows="2" class="inp mt-1" placeholder="mis. pakai contoh kehidupan sehari-hari, soal cerita, sesuai kisi-kisi PTS"></textarea></label>
+      </div>
+      <datalist id="aiKelas"><template x-for="k in AI_KELAS" :key="k"><option :value="k"></option></template></datalist>
+      <datalist id="aiMapel"><template x-for="k in AI_MAPEL" :key="k"><option :value="k"></option></template></datalist>
+
+      <p x-show="aiKurang()" class="mt-3 text-sm bg-amber-50 text-amber-800 rounded-xl px-3 py-2" x-text="aiKurang()"></p>
+      <div x-show="!aiKurang()" class="mt-4">
+        <p class="text-sm font-semibold">Perintah untuk AI <span class="font-normal text-slate-400">(boleh diubah)</span></p>
+        <textarea x-model="ai.perintah" rows="6" class="inp mt-1 font-mono text-xs"></textarea>
+        <p class="mt-3 text-sm font-semibold">Salin perintah, lalu buka salah satu AI dan tempel (Ctrl+V / tekan lama → Tempel):</p>
+        <div class="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button @click="salinPerintah()" class="btn btn-g justify-center">📋 Salin</button>
+          <a href="https://chatgpt.com/" @click="bukaAIsitus($event,'chatgpt')" target="_blank" rel="noopener noreferrer" class="btn btn-g justify-center">ChatGPT ↗</a>
+          <a href="https://gemini.google.com/app" @click="bukaAIsitus($event,'gemini')" target="_blank" rel="noopener noreferrer" class="btn btn-g justify-center">Gemini ↗</a>
+          <a href="https://claude.ai/new" @click="bukaAIsitus($event,'claude')" target="_blank" rel="noopener noreferrer" class="btn btn-g justify-center">Claude ↗</a>
+        </div>
+        <p class="mt-2 text-xs text-slate-500">Tombol AI otomatis menyalin perintah juga. Setelah AI selesai menjawab, klik tombol salin di bawah jawabannya, lalu kembali ke sini.</p>
+        <div class="mt-4 flex justify-end"><button @click="ai.langkah=2" class="btn btn-p">Lanjut: tempel jawaban →</button></div>
+      </div>
+    </div>
+
+    <!-- langkah 2 -->
+    <div x-show="ai.langkah===2" class="mt-4">
+      <textarea x-model="ai.teks" rows="9" class="inp font-mono text-xs" :placeholder="'Tempel seluruh jawaban dari ChatGPT / Gemini / Claude di sini…'"></textarea>
+      <template x-if="ai.teks.trim() && ai.mode==='ujian'">
+        <div class="mt-3 text-sm rounded-xl p-3" :class="aiHasil().soal.length ? 'bg-emerald-50 text-emerald-900' : 'bg-rose-50 text-rose-800'">
+          <template x-if="aiHasil().soal.length">
+            <div>
+              <p>✅ Terbaca <b x-text="aiHasil().soal.length"></b> soal: <span x-text="aiRingkas()"></span><span x-show="aiHasil().kepala.judul"> · judul "<span x-text="aiHasil().kepala.judul"></span>"</span></p>
+              <p x-show="aiTanpaKunci()" class="mt-1 text-amber-700">⚠ <span x-text="aiTanpaKunci()"></span> soal pilihan ganda belum ada kuncinya — tandai sendiri setelah ditambahkan.</p>
+              <ol class="mt-2 list-decimal pl-5 space-y-0.5 text-slate-700 max-h-40 overflow-y-auto">
+                <template x-for="(s,i) in aiHasil().soal" :key="i"><li class="truncate"><span class="text-[10px] font-bold uppercase rounded px-1 mr-1" :class="{pg:'bg-indigo-100 text-indigo-700',isian:'bg-sky-100 text-sky-700',esai:'bg-amber-100 text-amber-800'}[s.tipe]" x-text="s.tipe"></span><span x-text="s.teks"></span></li></template>
+              </ol>
+            </div>
+          </template>
+          <p x-show="!aiHasil().soal.length">Belum ada soal yang terbaca. Pastikan Anda menyalin seluruh jawaban AI (soal diawali nomor "1.").</p>
+        </div>
+      </template>
+      <template x-if="ai.teks.trim() && ai.mode==='materi'">
+        <div class="mt-3 text-sm rounded-xl p-3" :class="aiMateri().bagian.length ? 'bg-emerald-50 text-emerald-900' : 'bg-rose-50 text-rose-800'">
+          <template x-if="aiMateri().bagian.length">
+            <div>
+              <p>✅ Terbaca <b x-text="aiMateri().bagian.length"></b> bagian<span x-show="aiMateri().judul"> · judul "<span x-text="aiMateri().judul"></span>"</span></p>
+              <ol class="mt-2 list-decimal pl-5 space-y-0.5 text-slate-700 max-h-40 overflow-y-auto"><template x-for="(b,i) in aiMateri().bagian" :key="i"><li class="truncate" x-text="b.judul || b.teks.slice(0,80)"></li></template></ol>
+            </div>
+          </template>
+          <p x-show="!aiMateri().bagian.length">Belum ada isi yang terbaca.</p>
+        </div>
+      </template>
+      <p class="mt-2 text-xs text-slate-500">AI bisa keliru. Periksa kembali soal, kunci jawaban, dan isi materi sebelum diterbitkan.</p>
+      <div class="mt-4 flex justify-between gap-2">
+        <button @click="ai.langkah=1" class="btn btn-g">← Kembali</button>
+        <button @click="terapkanAI()" :disabled="!ai.teks.trim()" class="btn btn-p" x-text="ai.mode==='ujian' ? 'Tambahkan soal' : 'Masukkan ke materi'"></button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -925,6 +1025,12 @@ function guru() { return {
   ab: { tgl: '', status: {}, catatan: '', semua: [], bulan: '', memuat: false, kotor: false }, tab: 'ujian', murid: [], ujianList: [], materiList: [], mat: null,
   fKelas: { buka: false, id: null, nama: '' }, fMurid: '',
   ed: null, impor: { buka: false, teks: '' },
+  ai: { buka: false, mode: 'ujian', langkah: 1, kelas: '', mapel: '', topik: '', kurikulum: 'Kurikulum Merdeka', bahasa: 'Indonesia', pg: 10, opsi: 4, isian: 0, esai: 0,
+    sulit: 'campuran (mudah, sedang, sulit)', panjang: 'sedang', bagian: 4, contoh: true, latihan: true, catatan: '', perintah: '', teks: '' },
+  AI_KELAS: ['TK / RA', ...[1, 2, 3, 4, 5, 6].map(n => 'Kelas ' + n + ' SD/MI'), ...[7, 8, 9].map(n => 'Kelas ' + n + ' SMP/MTs'), ...[10, 11, 12].map(n => 'Kelas ' + n + ' SMA/MA/SMK'),
+    'Les / bimbel campuran', 'TPQ / TPA', 'Madrasah Diniyah', 'Kursus / umum dewasa'],
+  AI_MAPEL: ['Matematika', 'Bahasa Indonesia', 'Bahasa Inggris', 'IPA', 'IPS', 'IPAS', 'PPKn / Pendidikan Pancasila', 'Pendidikan Agama Islam', 'Fisika', 'Kimia', 'Biologi',
+    'Ekonomi', 'Geografi', 'Sejarah', 'Sosiologi', 'Informatika', 'Seni Budaya', 'PJOK', 'Bahasa Jawa', 'Bahasa Arab', 'Al-Qur\'an Hadits', 'Fiqih', 'Akidah Akhlak', 'Tajwid', 'Calistung', 'Persiapan TKA / UTBK'],
   hs: { u: null, kunci: {}, list: [], prev: null, feed: [], alarm: '', bunyi: true, cek: '', now: 0, notif: 0 }, _pantau: null,
   lj: { buka: false, b: null, esai: {} },
   gameList: [], memuatGame: false, fGame: { buka: false, judul: '', url: '', err: '' },
@@ -1217,6 +1323,164 @@ function guru() { return {
     return { soal, kepala };
   },
   // ---------- materi ----------
+  // ===== ✨ buat soal / materi dengan AI (guru memakai ChatGPT/Gemini/Claude sendiri) =====
+  bukaAI(mode) {
+    const A = this.ai;
+    A.mode = mode; A.langkah = 1; A.teks = ''; A._k = null;
+    if (!A.kelas && this.kelas?.nama) A.kelas = this.kelas.nama;
+    const judul = mode === 'ujian' ? this.ed?.judul : this.mat?.judul;
+    if (judul && judul.trim()) A.topik = judul.trim();
+    A.buka = true;
+  },
+  aiKurang() {
+    const A = this.ai;
+    if (!A.kelas.trim() || !A.mapel.trim() || !A.topik.trim()) return 'Isi dulu kelas, mata pelajaran, dan topik — perintah AI akan muncul otomatis.';
+    if (A.mode === 'ujian') {
+      const n = (+A.pg || 0) + (+A.isian || 0) + (+A.esai || 0);
+      if (n < 1) return 'Isi jumlah soal minimal 1.';
+      if (n > 60) return 'Maksimal 60 soal sekali buat. Bagi menjadi beberapa kali agar AI tidak terpotong.';
+    }
+    return '';
+  },
+  aiPerintah() {
+    const A = this.ai, s = v => String(v || '').trim();
+    const umum = `- Kelas / jenjang: ${s(A.kelas)}\n- Mata pelajaran: ${s(A.mapel)}\n- Materi / topik: ${s(A.topik)}\n- Kurikulum: ${A.kurikulum}\n- Bahasa: ${A.bahasa}`
+      + (s(A.catatan) ? `\n- Catatan dari guru: ${s(A.catatan)}` : '');
+    if (A.mode === 'ujian') {
+      const huruf = 'ABCDE'.slice(0, +A.opsi || 4).split('');
+      const jml = [+A.pg ? `${+A.pg} soal pilihan ganda (${huruf.length} pilihan: ${huruf[0]}–${huruf[huruf.length - 1]})` : '',
+        +A.isian ? `${+A.isian} soal isian singkat (jawaban 1–3 kata atau angka)` : '',
+        +A.esai ? `${+A.esai} soal esai / uraian` : ''].filter(Boolean).join(', ');
+      const contoh = ['=== MULAI ===', 'Judul: <judul ujian>', 'Petunjuk: <petunjuk singkat untuk murid>'];
+      let no = 1;
+      if (+A.pg) contoh.push(`${no++}. <teks soal pilihan ganda>`, ...huruf.map(h => `${h}. <pilihan ${h}>`), 'Kunci: <huruf jawaban benar>');
+      if (+A.isian) contoh.push(`${no++}. <teks soal isian, boleh memakai titik-titik ....>`, 'Kunci: <jawaban singkat>');
+      if (+A.esai) contoh.push(`${no++}. <teks soal esai>`, 'Pedoman: <poin-poin jawaban yang diharapkan, dalam satu baris>');
+      contoh.push('=== SELESAI ===');
+      return `Kamu adalah guru ${s(A.mapel)} yang berpengalaman. Buatkan soal ujian untuk murid dengan ketentuan berikut:
+${umum}
+- Tingkat kesulitan: ${A.sulit}
+- Jumlah soal: ${jml}
+Soal harus benar secara isi, sesuai usia murid, jelas, dan tidak ambigu. Untuk pilihan ganda hanya ada SATU jawaban benar, dan letak kunci jawaban diacak (jangan selalu A).
+
+ATURAN FORMAT (WAJIB, karena jawabanmu akan dibaca otomatis oleh aplikasi):
+1. Tulis teks biasa saja: tanpa tabel, tanpa huruf tebal (**), tanpa heading (#), tanpa blok kode.
+2. Baris pertama "=== MULAI ===" dan baris terakhir "=== SELESAI ===". Jangan menulis apa pun di luar kedua penanda itu.
+3. Nomori semua soal berurutan 1, 2, 3, dan seterusnya, tanpa judul bagian. Urutan: pilihan ganda dulu, lalu isian, lalu esai.
+4. Pilihan ganda: setiap pilihan di baris sendiri diawali huruf dan titik ("A. "), lalu baris "Kunci: <huruf>".
+5. Isian singkat: baris "Kunci: <jawaban>" tepat setelah soal.
+6. Esai: baris "Pedoman: <jawaban yang diharapkan>" tepat setelah soal.
+7. Jangan menulis pembahasan, penjelasan, atau kalimat pembuka/penutup.
+
+Ikuti persis pola ini:
+${contoh.join('\n')}`;
+    }
+    const kata = { singkat: 'sekitar 300–500 kata', sedang: 'sekitar 600–1000 kata', lengkap: 'sekitar 1200–1800 kata' }[A.panjang] || '';
+    return `Kamu adalah guru ${s(A.mapel)} yang berpengalaman. Buatkan materi pelajaran untuk dibaca murid dengan ketentuan berikut:
+${umum}
+- Panjang: ${kata}, dibagi menjadi ${+A.bagian || 4} bagian dengan subjudul
+${A.contoh ? '- Sertakan contoh yang dekat dengan kehidupan sehari-hari murid\n' : ''}${A.latihan ? '- Bagian terakhir berjudul "Latihan" berisi 3–5 pertanyaan latihan (tanpa jawaban)\n' : ''}Gunakan bahasa yang mudah dipahami murid ${s(A.kelas)}. Isi harus benar; bila mengutip ayat atau hadits, sebutkan sumbernya.
+
+ATURAN FORMAT (WAJIB, karena jawabanmu akan dibaca otomatis oleh aplikasi):
+1. Tulis teks biasa saja: tanpa tabel, tanpa huruf tebal (**), tanpa blok kode.
+2. Baris pertama "=== MULAI ===" dan baris terakhir "=== SELESAI ===". Jangan menulis apa pun di luar kedua penanda itu.
+3. Setelah "=== MULAI ===", tulis baris "Judul: <judul materi>" lalu "Ringkasan: <1–2 kalimat dalam satu baris>".
+4. Setiap bagian diawali baris "## <subjudul>", lalu isinya berupa paragraf. Daftar boleh memakai "- " di awal baris.
+
+Ikuti persis pola ini:
+=== MULAI ===
+Judul: <judul materi>
+Ringkasan: <ringkasan singkat>
+## <subjudul bagian 1>
+<paragraf isi>
+## <subjudul bagian 2>
+<paragraf isi>
+=== SELESAI ===`;
+  },
+  async salinPerintah(diam) {
+    const t = this.ai.perintah;
+    let ok = false;
+    try { await navigator.clipboard.writeText(t); ok = true; } catch (e) {
+      try { const x = document.createElement('textarea'); x.value = t; x.style.position = 'fixed'; x.style.opacity = '0'; document.body.appendChild(x); x.select(); ok = document.execCommand('copy'); x.remove(); } catch (e2) {}
+    }
+    if (!diam) this.toast(ok ? 'Perintah tersalin. Tempel di ChatGPT / Gemini / Claude.' : 'Gagal menyalin otomatis — blok teks perintah lalu salin manual.');
+    return ok;
+  },
+  async bukaAIsitus(e, nama) {
+    const ok = await this.salinPerintah(true);
+    this.toast(ok ? `Perintah tersalin — tempel di ${{ chatgpt: 'ChatGPT', gemini: 'Gemini', claude: 'Claude' }[nama]} (Ctrl+V), lalu kirim.` : 'Salin perintah secara manual dulu.');
+    this.ai.langkah = 2;
+  },
+  // rapikan jawaban AI: ambil isi di antara penanda, buang markdown & obrolan
+  aiBersihkan(teks) {
+    let t = String(teks || '').replace(/\r/g, '').replace(/ /g, ' ');
+    const a = t.search(/^[\s`*]*={2,}\s*MULAI\s*={2,}[\s`*]*$/im);
+    if (a >= 0) { t = t.slice(t.indexOf('\n', a) + 1 || t.length); const z = t.search(/^[\s`*]*={2,}\s*SELESAI\s*={2,}/im); if (z >= 0) t = t.slice(0, z); }
+    return t.split('\n').map(b => {
+      let x = b.replace(/^\s*```.*$/, '').replace(/\*\*|__/g, '').replace(/^\s*>\s?/, '').trimEnd();
+      x = x.replace(/^\s*(soal|no\.?|nomor)\s*(\d{1,3})\s*[:.)]\s*/i, '$2. ');           // "Soal 1:" → "1."
+      x = x.replace(/^\s*[-•]\s+(?=([A-Fa-f]\s*[.)]|\d{1,3}\s*[.)]))/, '');                // "- A. …" → "A. …"
+      x = x.replace(/^\s*\(([A-Fa-f])\)\s*/, '$1. ');                                      // "(A) …" → "A. …"
+      x = x.replace(/^\s*(kunci jawaban|jawaban benar|jawaban yang benar|jawaban yang tepat|answer)\s*[:=]/i, 'Kunci:');
+      x = x.replace(/^\s*(kunci|jawaban)\s*:\s*\(?([A-Ea-e])\)?(?:\s*[.)]\s*.*|\s*)$/i, 'Kunci: $2');      // "Kunci: (B)" / "Kunci: B. teks" → "Kunci: B"
+      x = x.replace(/^\s*(pedoman penilaian|kunci jawaban esai|kunci jawaban uraian|kunci esai|kunci uraian|rubrik|jawaban esai|contoh jawaban)\s*[:=]/i, 'Pedoman:');
+      return x;
+    }).filter(x => !/^\s*(pembahasan|penjelasan|alasan|keterangan)\s*:/i.test(x)
+      && !/^\s*(bagian|section|part)\b.{0,40}$/i.test(x)
+      && !/^\s*(soal\s+)?(pilihan ganda|isian( singkat)?|esai|essay|uraian)\s*:?\s*$/i.test(x)
+      && !/^\s*[-=_*]{3,}\s*$/.test(x)).join('\n');
+  },
+  aiHasil() {
+    const A = this.ai;
+    if (A._k && A._k.teks === A.teks) return A._k.hasil;
+    const L = String(this.aiBersihkan(A.teks)).split('\n').map(t => ({ t, img: [] }));
+    const hasil = this.parseBaris(L);
+    // "Kunci:" panjang tanpa pilihan = jawaban esai, bukan isian singkat
+    hasil.soal = hasil.soal.map(s => {
+      if (s.tipe !== 'isian' || String(s.kunci).trim().split(/\s+/).length <= 6) return s;
+      const e = this.soalBaru('esai'); e.teks = s.teks; e.gambar = s.gambar; e.kunci = s.kunci; if (s.poin != null) e.poin = s.poin; return e;
+    });
+    A._k = { teks: A.teks, hasil };
+    return hasil;
+  },
+  aiRingkas() { const n = t => this.aiHasil().soal.filter(s => s.tipe === t).length; return [['pg', 'pilihan ganda'], ['isian', 'isian'], ['esai', 'esai']].filter(([t]) => n(t)).map(([t, l]) => n(t) + ' ' + l).join(', '); },
+  aiTanpaKunci() { return this.aiHasil().soal.filter(s => s.tipe === 'pg' && s.kunci === null).length; },
+  aiMateri() {
+    const out = { judul: '', ringkasan: '', bagian: [] }; let cur = null;
+    const baru = (judul) => { cur = { judul, baris: [] }; out.bagian.push(cur); };
+    for (let b of this.aiBersihkan(this.ai.teks).split('\n')) {
+      const t = b.trim(); let m;
+      if (!cur && (m = t.match(/^judul\s*:\s*(.+)$/i))) { out.judul = m[1].trim(); continue; }
+      if (!cur && (m = t.match(/^ringkasan\s*:\s*(.+)$/i))) { out.ringkasan = m[1].trim(); continue; }
+      if ((m = t.match(/^#{1,6}\s*(.+)$/))) { baru(m[1].replace(/#+\s*$/, '').trim()); continue; }
+      if ((m = t.match(/^link\s*:\s*(https?:\/\/\S+)\s*(?:\|\s*(.*))?$/i))) { out.bagian.push({ judul: '', baris: [], url: m[1], label: (m[2] || '').trim() }); cur = null; continue; }
+      if (!cur) { if (!t) continue; baru(''); }
+      cur.baris.push(t.replace(/^[-*•]\s+/, '• '));
+    }
+    out.bagian = out.bagian.map(x => x.url ? { tipe: 'link', judul: x.label || '', teks: '', url: x.url, label: x.label || 'Buka' }
+      : { tipe: 'teks', judul: x.judul, teks: x.baris.join('\n').replace(/\n{3,}/g, '\n\n').trim() }).filter(x => x.url || x.judul || x.teks);
+    return out;
+  },
+  terapkanAI() {
+    if (this.ai.mode === 'ujian') {
+      const { soal, kepala } = this.aiHasil(), E = this.ed;
+      if (!soal.length) return this.toast('Belum ada soal terbaca. Salin seluruh jawaban AI lalu tempel lagi.');
+      if (kepala.judul && !E.judul.trim()) E.judul = kepala.judul;
+      if (kepala.petunjuk && !String(E.petunjuk || '').trim()) E.petunjuk = kepala.petunjuk;
+      if (E.soal.length === 1 && !E.soal[0].teks.trim()) E.soal = [];
+      E.soal.push(...soal); this.ai.buka = false;
+      const tanpa = soal.filter(s => s.tipe === 'pg' && s.kunci === null).length;
+      return this.toast(soal.length + ' soal dari AI ditambahkan' + (tanpa ? ` — ${tanpa} soal PG belum ada kuncinya` : '. Periksa kembali sebelum diterbitkan.'));
+    }
+    const h = this.aiMateri(), M = this.mat;
+    if (!h.bagian.length) return this.toast('Belum ada isi materi terbaca. Salin seluruh jawaban AI lalu tempel lagi.');
+    if (h.judul && !M.judul.trim()) M.judul = h.judul;
+    if (h.ringkasan && !M.ringkasan.trim()) M.ringkasan = h.ringkasan;
+    M.bagian = M.bagian.filter(b => (b.judul || '').trim() || (b.teks || '').trim() || b.gambar || (b.url || '').trim());
+    M.bagian.push(...h.bagian.map(x => ({ ...this.bagianBaru(x.tipe), ...x })));
+    this.ai.buka = false;
+    this.toast(h.bagian.length + ' bagian materi dari AI dimasukkan. Periksa kembali sebelum diterbitkan.');
+  },
   bagianBaru(tipe) { return { id: acakId(8), tipe, judul: '', teks: '', gambar: '', url: '', label: '' }; },
   materiBaru() { this.mat = { id: null, judul: '', ringkasan: '', status: 'draft', bagian: [this.bagianBaru('teks'), this.bagianBaru('link')] }; this.page = 'materi'; scrollTo(0, 0); },
   editMateri(mt) {
