@@ -295,7 +295,7 @@
       // hitung ulang status dari tanggal yang ditandatangani (tidak hanya percaya jawaban server)
       const hari = new Date((i.now || Date.now()) + 7 * 3600e3).toISOString().slice(0, 10);   // tanggal WIB
       const sisa = Math.round((Date.parse(muatan.exp) - Date.parse(hari)) / 864e5);
-      const st = sisa >= 0 ? 'aktif' : sisa >= -(i.tenggangHari || 3) ? 'tenggang' : 'habis', urut = ['aktif', 'tenggang', 'habis'];
+      const st = sisa >= 0 ? 'aktif' : sisa >= -(i.tenggangHari ?? 3) ? 'tenggang' : 'habis', urut = ['aktif', 'tenggang', 'habis'];
       if (urut.indexOf(st) > urut.indexOf(i.status)) { i.status = st; i.sisaHari = sisa; }
       try {
         const c = await fetch(new URL('lisensi/cabut.json', location.href).href + '?t=' + Date.now(), { cache: 'no-store' });
@@ -342,6 +342,8 @@
     if (/SESI_HABIS/.test(m) && SHEET) return 'Sesi guru habis. Buka lagi lewat Google Sheet Anda: menu Kelasku → Buka Ruang Guru.';
     if (/SESI_HABIS|reauthentication/.test(m)) return 'Sesi habis. Keluar lalu masuk lagi, kemudian coba ganti kata sandi.';
     if (/LISENSI_HABIS/.test(m)) return 'Langganan Kelasku les ini sudah habis. Data masih bisa dilihat, tetapi belum bisa menambah atau memulai ujian baru. Hubungi admin untuk memperpanjang.';
+    if (/BATAS_UJIAN/.test(m)) return 'Akun uji coba hanya bisa membuat 3 ujian. Hubungi admin untuk berlangganan agar ujian tidak dibatasi.';
+    if (/BATAS_MATERI/.test(m)) return 'Akun uji coba hanya bisa membuat 3 materi. Hubungi admin untuk berlangganan agar materi tidak dibatasi.';
     if (/BATAS_SISWA/.test(m)) return 'Jumlah siswa sudah mencapai batas paket Anda. Hapus murid yang sudah tidak aktif, atau hubungi admin untuk menambah kuota (per 50 siswa).';
     if (/LISENSI_TIDAK_AKTIF/.test(m)) return 'Layanan Kelasku untuk les ini belum aktif. Hubungi guru/admin.';
     if (/SKRIP_TIDAK_ADA/.test(m)) return 'Buka lewat link kelas lengkap dari guru (link berisi kode sekolah/les).';

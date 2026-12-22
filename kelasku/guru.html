@@ -894,6 +894,9 @@ Kunci: 12          ← tanpa pilihan = isian singkat
           <p>Berlaku: <b x-text="String(lis.exp) >= '9999' ? 'Selamanya' : tglLisensi(lis.exp)"></b></p>
           <p x-show="lis.batasSiswa">Siswa terdaftar: <b x-text="(lis.jumlahSiswa||0) + ' / ' + lis.batasSiswa"></b> <span class="text-slate-500">(semua kelas)</span></p>
           <p x-show="lis.garansi">Garansi perbaikan gratis: <b x-text="garansiTeks()"></b></p>
+          <p x-show="lis.batasUjian">Ujian: <b x-text="(lis.jumlahUjian||0) + ' / ' + lis.batasUjian"></b></p>
+          <p x-show="lis.batasMateri">Materi: <b x-text="(lis.jumlahMateri||0) + ' / ' + lis.batasMateri"></b></p>
+          <p x-show="lis.coba" class="text-amber-700 font-semibold">Ini akun uji coba 1 hari. Hubungi admin untuk berlangganan.</p>
         </div>
         <a x-show="kontak" :href="'https://wa.me/' + kontak + '?text=' + encodeURIComponent('Halo admin Kelasku, saya ' + (namaGuru ? namaGuru + ' dari ' : '') + namaLes + '. Saya mau menambah siswa / memperpanjang langganan.')" target="_blank" rel="noopener" class="btn btn-g mt-3">💬 Tambah siswa / perpanjang</a>
         <p class="mt-5 font-extrabold">📄 Data di Google Sheet Anda</p>
@@ -1066,7 +1069,7 @@ function guru() { return {
   },
   labelLisensi() {
     const L = this.lis;
-    return { aktif: String(L.exp) >= '9999' ? 'Aktif selamanya' : 'Aktif s.d. ' + this.tglLisensi(L.exp), tenggang: 'Masa tenggang', habis: 'Langganan habis', dicabut: 'Dinonaktifkan', 'tidak-sah': 'Lisensi tidak sah', 'tidak-ada': 'Belum ada lisensi' }[L.status] || '';
+    return { aktif: String(L.exp) >= '9999' ? 'Aktif selamanya' : (L.coba ? 'Uji coba s.d. ' : 'Aktif s.d. ') + this.tglLisensi(L.exp), tenggang: 'Masa tenggang', habis: 'Langganan habis', dicabut: 'Dinonaktifkan', 'tidak-sah': 'Lisensi tidak sah', 'tidak-ada': 'Belum ada lisensi' }[L.status] || '';
   },
   garansiTeks() {
     const g = this.lis.garansi; if (!g) return '';
