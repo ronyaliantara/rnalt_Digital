@@ -334,6 +334,7 @@
     if (/same_password/.test(m)) return 'Kata sandi baru harus berbeda dari yang lama.';
     if (/weak_password|WEAK_PASSWORD/.test(m)) return 'Kata sandi baru terlalu lemah. Pakai minimal 8 karakter, campur huruf dan angka.';
     if (/SESI_HABIS/.test(m) && ROBOT) return 'Sesi guru habis. Klik "Masuk dengan Google" lagi.';
+    if (/BATAS_COBA/.test(m)) return 'Kapasitas akun uji coba sudah penuh. Hapus data yang tidak dipakai, atau hubungi admin untuk berlangganan.';
     if (/COBA_PENUH/.test(m)) return 'Kuota uji coba gratis hari ini sudah penuh. Coba lagi besok, atau hubungi admin.';
     if (/COBA_SUDAH_DIPAKAI/.test(m)) return 'Akun Google ini sudah pernah memakai uji coba gratis. Hubungi admin untuk berlangganan.';
     if (/EMAIL_BELUM_TERDAFTAR/.test(m)) return 'Akun Google ini belum terdaftar sebagai pelanggan Kelasku. Pilih akun Google (Gmail) yang Anda daftarkan ke admin, atau coba gratis dulu lewat tombol "Coba gratis 1 hari" di rnaltdigital.my.id.';
