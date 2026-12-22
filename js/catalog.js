@@ -593,6 +593,11 @@
       const el = $(id);
       if (el) el.href = askUrl;
     });
+    // Tombol bagian Kelasku: pesan WA sudah berisi paket yang dipilih
+    document.querySelectorAll('[data-kl-wa]').forEach((el) => {
+      el.href = waLink(settings, el.dataset.klWa);
+      el.target = '_blank'; el.rel = 'noopener';
+    });
     const footerWa = $('footer-wa-info');
     if (footerWa) footerWa.textContent = phone ? `Pesan & bantuan via WhatsApp: +${phone}` : 'Pesan & bantuan via WhatsApp';
 

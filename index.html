@@ -22,7 +22,7 @@
   <meta name="twitter:card" content="summary_large_image">
 
   <link rel="preload" href="assets/fonts/poppins-Bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/page.css?v=20261123a">
+  <link rel="stylesheet" href="css/page.css?v=20261222a">
 
   <script type="application/ld+json">
   {
@@ -83,6 +83,7 @@
 
       <nav class="main-nav" id="hamburger-menu" aria-label="Menu utama">
         <a href="#katalog" class="nav-link">Katalog</a>
+        <a href="#kelasku" class="nav-link">Kelasku</a>
         <a href="#game-kamera" class="nav-link" id="nav-kamera" hidden>Game Sensor</a>
         <a href="#modul-ajar" class="nav-link" id="nav-modul" hidden>Modul Ajar</a>
         <a href="#testimoni" class="nav-link" id="nav-testimoni" hidden>Testimoni</a>
@@ -199,6 +200,61 @@
           <p>Modul ajar siap pakai dalam satu link: <strong>dokumen modul ajar lengkap</strong> (bisa dicetak / PDF), materi interaktif untuk ditayangkan, kuis, game, dan LKPD.</p>
         </div>
         <div id="modul-grid" class="game-grid" aria-live="polite"></div>
+      </div>
+    </section>
+
+<!-- Kelasku: aplikasi materi & ujian online (langganan). Harga sama dengan Aplikasi Admin menu 6. -->
+    <section id="kelasku" class="section kl-section" aria-labelledby="kelasku-title">
+      <div class="container">
+        <div class="section-head">
+          <div class="catalog-meta">
+            <p class="modul-kicker">🏫 Aplikasi untuk sekolah, les &amp; bimbel</p>
+            <h2 id="kelasku-title">Kelasku: materi, ulangan &amp; ujian online</h2>
+          </div>
+          <p>Guru membuat kelas, memasukkan nama murid, lalu membagikan materi dan soal. Murid cukup membuka link dari HP, tanpa akun dan tanpa instal. <strong>Nilai keluar otomatis</strong>, dan semua data tersimpan di Google Sheet milik Anda sendiri.</p>
+        </div>
+
+        <ul class="kl-fitur">
+          <li><span aria-hidden="true">📝</span><div><h3>Ulangan, PTS/PAS &amp; Try Out</h3><p>Soal pilihan ganda, isian, dan esai. Nilai PG dan isian dihitung otomatis.</p></div></li>
+          <li><span aria-hidden="true">🛡️</span><div><h3>Ujian lebih jujur</h3><p>Guru melihat murid yang keluar halaman. Lewat batas, jawaban dikumpulkan otomatis.</p></div></li>
+          <li><span aria-hidden="true">🤖</span><div><h3>Soal &amp; materi dibantu AI</h3><p>Buat soal atau materi dengan ChatGPT, Gemini, atau Claude, lalu tempel sekali jadi.</p></div></li>
+          <li><span aria-hidden="true">📊</span><div><h3>Rekap nilai ke Excel</h3><p>Unduh nilai dan absensi ke Excel, soal ke Word. Data juga tersalin ke Google Sheet Anda.</p></div></li>
+        </ul>
+
+        <div class="kl-harga-grid">
+          <article class="kl-paket">
+            <h3>Bulanan</h3>
+            <p class="kl-angka">Rp 50.000<span>/bulan</span></p>
+            <ul>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Sampai <b>300 siswa</b> (semua kelas)</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Ujian &amp; materi <b>tanpa batas</b></span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Garansi perbaikan gratis selama berlangganan</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Tambah siswa: <b>+Rp 5.000/bulan</b> per 50 siswa</span></li>
+            </ul>
+            <a href="#" class="btn btn-block" data-kl-wa="Halo admin, saya ingin berlangganan Kelasku paket BULANAN (Rp 50.000/bulan, 300 siswa).">Pilih bulanan</a>
+          </article>
+          <article class="kl-paket kl-paket-utama">
+            <p class="kl-pita">Paling hemat</p>
+            <h3>Selamanya</h3>
+            <p class="kl-angka">Rp 300.000<span>sekali bayar</span></p>
+            <ul>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Sampai <b>300 siswa</b> (semua kelas)</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Ujian &amp; materi <b>tanpa batas</b></span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Garansi perbaikan gratis <b>6 bulan</b></span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Tambah siswa: <b>+Rp 30.000</b> per 50 siswa, sekali bayar</span></li>
+            </ul>
+            <a href="#" class="btn btn-primary btn-block" data-kl-wa="Halo admin, saya ingin membeli Kelasku paket SELAMANYA (Rp 300.000, 300 siswa).">Pilih selamanya</a>
+          </article>
+        </div>
+
+        <div class="kl-aksi">
+          <a href="#" class="btn btn-wa" data-kl-wa="Halo admin, saya ingin mencoba Kelasku gratis 3 hari.">
+            <svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>
+            Coba gratis 3 hari
+          </a>
+          <a href="kelasku/guru.html" class="btn">Sudah berlangganan? Masuk Guru</a>
+        </div>
+        <p class="kl-catatan">Garansi berupa perbaikan dan bantuan gratis bila ada kendala, bukan pengembalian uang. Setelah garansi berakhir, Kelasku tetap bisa dipakai. Lihat <a href="kelasku/ketentuan.html">ketentuan penggunaan</a>.</p>
       </div>
     </section>
 
@@ -539,6 +595,6 @@ Pembahasan: Jakarta adalah ibu kota Indonesia.</pre>
   <script src="js/vendor/qrcode.js"></script>
   <script src="js/qris-helper.js"></script>
   <script src="js/store.js?v=20261111a"></script>
-  <script src="js/catalog.js?v=20261118d"></script>
+  <script src="js/catalog.js?v=20261222a"></script>
 </body>
 </html>
