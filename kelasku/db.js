@@ -260,18 +260,19 @@
     });
     return gisSiap;
   }
-  async function masukGoogle() {
+  async function masukGoogle(opsi) {
     if (!klienGoogle) await siapGoogle();   // biasanya sudah dimuat saat halaman dibuka (agar jendela Google tidak diblokir)
     const t = await new Promise((ok, no) => { tungguGoogle = { ok, no }; klienGoogle.requestAccessToken(); });
     // Izin Drive yang tidak dicentang diperiksa robot: hanya perlu saat Sheet belum dibuat (IZIN_DRIVE).
     let r;
-    try { r = await fetch(URL_ROBOT + '/masuk', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ akses: t.access_token, kode: localStorage.getItem('kelasku-lisensi') || undefined }) }); }
+    try { r = await fetch(URL_ROBOT + '/masuk', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ akses: t.access_token, kode: localStorage.getItem('kelasku-lisensi') || undefined, coba: (opsi && opsi.coba) ? true : undefined }) }); }
     catch (e) { const er = new Error('OFFLINE'); er.offline = true; throw er; }
     const j = await r.json().catch(() => null);
     if (!r.ok || !j) throw new Error('HTTP ' + r.status);
     if (j.e) throw new Error(j.e);
     sesi = { g: j.r.g, t: j.r.s, email: '' }; simpanSesi();
     skrip = j.r.g; localStorage.setItem('kelasku-les', skrip); localStorage.removeItem('kelasku-lisensi');
+    return { baru: !!j.r.baru };
   }
   const gs = lewatRpc(ROBOT ? rpcRobot : rpcGs, 100);
   async function keluarSemua() { await rpcRobot('k_keluar_semua', {}); sesi = null; simpanSesi(); }
@@ -289,8 +290,10 @@
     try {
       const [v, m, s] = String(i.kode || '').split('.'), kp = CFG.kunciPublik || {};
       const key = await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: kp.x, y: kp.y, ext: true }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
-      if (!await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, b64u(s), new TextEncoder().encode(v + '.' + m))) return 'tidak-sah';
+      // KLC = uji coba yang dibuat robot sendiri (tombol "Coba gratis"): tanpa tanda tangan admin, hanya untuk uji coba
+      if (v !== 'KLC' && !await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, b64u(s), new TextEncoder().encode(v + '.' + m))) return 'tidak-sah';
       const muatan = JSON.parse(new TextDecoder().decode(b64u(m)));
+      if (v === 'KLC' && (muatan.coba !== true || i.tenggangHari !== 0)) return 'tidak-sah';
       if (muatan.exp !== i.exp || (muatan.les || 'Kelasku') !== (i.lesLisensi || i.namaLes)) return 'tidak-sah';
       // hitung ulang status dari tanggal yang ditandatangani (tidak hanya percaya jawaban server)
       const hari = new Date((i.now || Date.now()) + 7 * 3600e3).toISOString().slice(0, 10);   // tanggal WIB
@@ -331,7 +334,9 @@
     if (/same_password/.test(m)) return 'Kata sandi baru harus berbeda dari yang lama.';
     if (/weak_password|WEAK_PASSWORD/.test(m)) return 'Kata sandi baru terlalu lemah. Pakai minimal 8 karakter, campur huruf dan angka.';
     if (/SESI_HABIS/.test(m) && ROBOT) return 'Sesi guru habis. Klik "Masuk dengan Google" lagi.';
-    if (/EMAIL_BELUM_TERDAFTAR/.test(m)) return 'Akun Google ini belum terdaftar sebagai pelanggan Kelasku. Pilih akun Google (Gmail) yang Anda daftarkan ke admin, atau hubungi admin.';
+    if (/COBA_PENUH/.test(m)) return 'Kuota uji coba gratis hari ini sudah penuh. Coba lagi besok, atau hubungi admin.';
+    if (/COBA_SUDAH_DIPAKAI/.test(m)) return 'Akun Google ini sudah pernah memakai uji coba gratis. Hubungi admin untuk berlangganan.';
+    if (/EMAIL_BELUM_TERDAFTAR/.test(m)) return 'Akun Google ini belum terdaftar sebagai pelanggan Kelasku. Pilih akun Google (Gmail) yang Anda daftarkan ke admin, atau coba gratis dulu lewat tombol "Coba gratis 1 hari" di rnaltdigital.my.id.';
     if (/IZIN_DRIVE/.test(m)) return 'Saat masuk pertama kali, centang izin Google Drive agar Kelasku bisa membuat Google Sheet tempat data Anda. Klik "Masuk dengan Google" lagi.';
     if (/LISENSI_DICABUT/.test(m)) return 'Langganan Kelasku untuk akun ini dinonaktifkan admin. Hubungi admin.';
     if (/GOOGLE_(BATAL|popup_closed|access_denied|popup_failed_to_open)/.test(m)) return /popup_failed/.test(m) ? 'Jendela Google diblokir browser. Izinkan pop-up untuk situs ini, lalu klik lagi.' : 'Masuk dibatalkan. Klik "Masuk dengan Google" lagi.';
