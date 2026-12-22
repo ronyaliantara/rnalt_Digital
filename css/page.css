@@ -2443,3 +2443,14 @@ a {
   .kl-harga-grid { gap: 26px; }
   .kl-aksi .btn { width: 100%; }
 }
+
+/* Menu atas: tautannya tidak muat satu baris di layar 761–1200px (tablet, laptop kecil) → tombol ☰ seperti di HP */
+.nav-link { white-space: nowrap; }
+@media (min-width: 761px) and (max-width: 1200px) {
+  .nav-toggle { display: inline-flex; }
+  #hamburger-menu { position: absolute; left: 0; right: 0; top: 100%; display: none; flex-direction: column; align-items: stretch; gap: 0; padding: 8px 28px 18px; background: var(--card); border-bottom: 2px solid var(--ink); }
+  #hamburger-menu.is-open { display: flex; }
+  #hamburger-menu .nav-link { min-height: 52px; font-size: 16px; border-bottom: 1px solid var(--line); background-image: none; }
+  #hamburger-menu .btn-wa { margin-top: 14px; }
+}
+@media (min-width: 1201px) and (max-width: 1320px) { #hamburger-menu { gap: 20px; } }
