@@ -394,6 +394,7 @@
             <p class="text-xs text-slate-500 mt-0.5">Satu nama per baris. Bisa tempel dari Excel / WhatsApp.</p>
             <textarea x-model="fMurid" rows="7" class="inp mt-3" placeholder="Ahmad Fauzi&#10;Siti Aminah&#10;Budi Santoso"></textarea>
             <button @click="tambahMurid()" :disabled="sibuk" class="btn btn-p mt-3 w-full justify-center">Simpan</button>
+            <p x-show="lis.batasSiswa" class="text-xs mt-3" :class="(lis.jumlahSiswa||0) >= lis.batasSiswa ? 'text-rose-600 font-semibold' : 'text-slate-500'">Siswa terdaftar (semua kelas): <b x-text="(lis.jumlahSiswa||0) + ' / ' + lis.batasSiswa"></b><span x-show="(lis.jumlahSiswa||0) >= lis.batasSiswa"> · kuota penuh, hubungi admin untuk menambah</span></p>
           </div>
           <div class="md:col-span-3 kartu divide-y divide-slate-100">
             <p x-show="!murid.length" class="p-6 text-sm text-slate-500 text-center">Belum ada murid.</p>
@@ -888,6 +889,13 @@ Kunci: 12          ← tanpa pilihan = isian singkat
           <div><label class="text-sm font-semibold" for="pNamaGuru">Nama guru <span class="font-normal text-slate-400">(boleh kosong)</span></label><input id="pNamaGuru" x-model="profil.namaGuru" maxlength="80" class="inp mt-1.5" placeholder="mis. Bu Rina"></div>
         </div>
         <div class="mt-3 flex justify-end"><button type="button" @click="simpanProfil()" :disabled="profil.sibuk" class="btn btn-p" x-text="profil.sibuk ? 'Menyimpan…' : 'Simpan nama'"></button></div>
+        <p class="mt-5 font-extrabold">📦 Paket langganan</p>
+        <div class="mt-2 text-sm space-y-1">
+          <p>Berlaku: <b x-text="String(lis.exp) >= '9999' ? 'Selamanya' : tglLisensi(lis.exp)"></b></p>
+          <p x-show="lis.batasSiswa">Siswa terdaftar: <b x-text="(lis.jumlahSiswa||0) + ' / ' + lis.batasSiswa"></b> <span class="text-slate-500">(semua kelas)</span></p>
+          <p x-show="lis.garansi">Garansi perbaikan gratis: <b x-text="garansiTeks()"></b></p>
+        </div>
+        <a x-show="kontak" :href="'https://wa.me/' + kontak + '?text=' + encodeURIComponent('Halo admin Kelasku, saya ' + (namaGuru ? namaGuru + ' dari ' : '') + namaLes + '. Saya mau menambah siswa / memperpanjang langganan.')" target="_blank" rel="noopener" class="btn btn-g mt-3">💬 Tambah siswa / perpanjang</a>
         <p class="mt-5 font-extrabold">📄 Data di Google Sheet Anda</p>
         <p class="text-sm text-slate-500 mt-1">Semua data Kelasku disalin otomatis ke Google Sheet di Drive Anda (biasanya kurang dari 1 menit).</p>
         <p x-show="lis.antri" class="mt-2 text-xs text-slate-500"><span x-text="lis.antri"></span> perubahan menunggu disalin.</p>
@@ -1058,7 +1066,12 @@ function guru() { return {
   },
   labelLisensi() {
     const L = this.lis;
-    return { aktif: String(L.exp) >= '9999' ? 'Aktif seumur hidup' : 'Aktif s.d. ' + this.tglLisensi(L.exp), tenggang: 'Masa tenggang', habis: 'Langganan habis', dicabut: 'Dinonaktifkan', 'tidak-sah': 'Lisensi tidak sah', 'tidak-ada': 'Belum ada lisensi' }[L.status] || '';
+    return { aktif: String(L.exp) >= '9999' ? 'Aktif selamanya' : 'Aktif s.d. ' + this.tglLisensi(L.exp), tenggang: 'Masa tenggang', habis: 'Langganan habis', dicabut: 'Dinonaktifkan', 'tidak-sah': 'Lisensi tidak sah', 'tidak-ada': 'Belum ada lisensi' }[L.status] || '';
+  },
+  garansiTeks() {
+    const g = this.lis.garansi; if (!g) return '';
+    const hari = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+    return g >= hari ? 'sampai ' + this.tglLisensi(g) : 'sudah berakhir ' + this.tglLisensi(g) + ' (bantuan tetap tersedia)';
   },
   tglLisensi(s) { try { return new Date(s + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return s; } },
   pesanLisensi() {
@@ -1225,11 +1238,13 @@ function guru() { return {
     const ada = new Set(this.murid.map(m => normTeks(m.nama)));
     const nama = [...new Set(this.fMurid.split(/\r?\n/).map(s => s.replace(/^\s*\d+[.)]\s*/, '').replace(/\t.*/, '').trim()).filter(Boolean))].filter(n => !ada.has(normTeks(n)));
     if (!nama.length) return this.toast('Tidak ada nama baru');
+    const L = this.lis, sisaKuota = L.batasSiswa ? L.batasSiswa - (L.jumlahSiswa || 0) : Infinity;
+    if (nama.length > sisaKuota) return this.toast(`Kuota siswa tidak cukup: tersisa ${Math.max(0, sisaKuota)} dari ${L.batasSiswa}. Hapus murid yang tidak aktif atau hubungi admin untuk menambah (per 50 siswa).`);
     this.sibuk = true;
     try {
       await KDB.batch(nama.map(n => ({ set: `kelas/${this.kelas._id}/murid/${acakId(10)}`, data: { nama: n.slice(0, 80) } })));
       this.fMurid = ''; this.toast(nama.length + ' murid ditambahkan'); await this.muatIsiKelas();
-    } catch (e) { this.gagal(e); } finally { this.sibuk = false; }
+    } catch (e) { this.gagal(e); } finally { this.sibuk = false; if (this.robot) this.muatLisensi(); }
   },
   async ubahMurid(m) {
     const n = prompt('Nama murid:', m.nama); if (!n || !n.trim() || n.trim() === m.nama) return;
@@ -1237,7 +1252,7 @@ function guru() { return {
   },
   async hapusMurid(m) {
     if (!confirm(`Hapus ${m.nama} dari kelas?`)) return;
-    try { await KDB.del(`kelas/${this.kelas._id}/murid/${m._id}`); this.murid = this.murid.filter(x => x !== m); } catch (e) { this.gagal(e); }
+    try { await KDB.del(`kelas/${this.kelas._id}/murid/${m._id}`); this.murid = this.murid.filter(x => x !== m); if (this.robot && this.lis.jumlahSiswa) this.lis.jumlahSiswa--; } catch (e) { this.gagal(e); }
   },
 
   // ---------- editor ujian ----------

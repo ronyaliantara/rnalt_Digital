@@ -342,6 +342,7 @@
     if (/SESI_HABIS/.test(m) && SHEET) return 'Sesi guru habis. Buka lagi lewat Google Sheet Anda: menu Kelasku → Buka Ruang Guru.';
     if (/SESI_HABIS|reauthentication/.test(m)) return 'Sesi habis. Keluar lalu masuk lagi, kemudian coba ganti kata sandi.';
     if (/LISENSI_HABIS/.test(m)) return 'Langganan Kelasku les ini sudah habis. Data masih bisa dilihat, tetapi belum bisa menambah atau memulai ujian baru. Hubungi admin untuk memperpanjang.';
+    if (/BATAS_SISWA/.test(m)) return 'Jumlah siswa sudah mencapai batas paket Anda. Hapus murid yang sudah tidak aktif, atau hubungi admin untuk menambah kuota (per 50 siswa).';
     if (/LISENSI_TIDAK_AKTIF/.test(m)) return 'Layanan Kelasku untuk les ini belum aktif. Hubungi guru/admin.';
     if (/SKRIP_TIDAK_ADA/.test(m)) return 'Buka lewat link kelas lengkap dari guru (link berisi kode sekolah/les).';
     if (/SERVER_SIBUK/.test(m)) return 'Server sedang ramai. Jawaban aman — mencoba lagi otomatis.';
