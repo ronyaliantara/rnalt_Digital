@@ -2454,3 +2454,10 @@ a {
   #hamburger-menu .btn-wa { margin-top: 14px; }
 }
 @media (min-width: 1201px) and (max-width: 1320px) { #hamburger-menu { gap: 20px; } }
+
+/* Promo paket Selamanya (dari kelasku/promo.json) */
+.kl-coret { display: block; font-size: 15px; font-weight: 700; color: var(--muted); text-decoration-thickness: 2px; }
+.kl-angka b { font-weight: 800; }
+.kl-paket-promo { border-color: #dc2626; }
+.kl-pita-promo { left: 20px; right: auto; background: #fee2e2; color: #b91c1c; border-color: #b91c1c; }
+.kl-promo-ket { margin: -8px 0 14px; font-size: 13px; font-weight: 700; color: #b91c1c; }
