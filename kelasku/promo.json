@@ -5,5 +5,39 @@
   "normal": 750000,
   "label": "Promo akhir & awal tahun",
   "sampai": "2027-01-31",
-  "diperbarui": "2026-12-23T07:24:46.321Z"
+  "hargaNormal": {
+    "bulan": 50000,
+    "bulanPer50": 20000,
+    "tahun": 300000,
+    "tahunPer50": 120000,
+    "selamanya": 750000,
+    "selamanyaPer50": 150000
+  },
+  "paketList": {
+    "bulan": {
+      "normal": 50000,
+      "per50": 20000,
+      "aktif": true,
+      "harga": 40000,
+      "label": "Promo bulanan",
+      "sampai": ""
+    },
+    "tahun": {
+      "normal": 300000,
+      "per50": 120000,
+      "aktif": true,
+      "harga": 250000,
+      "label": "Promo tahunan",
+      "sampai": ""
+    },
+    "selamanya": {
+      "normal": 750000,
+      "per50": 150000,
+      "aktif": true,
+      "harga": 500000,
+      "label": "Promo akhir & awal tahun",
+      "sampai": "2027-01-31"
+    }
+  },
+  "diperbarui": "2026-12-27T08:46:49.112Z"
 }
