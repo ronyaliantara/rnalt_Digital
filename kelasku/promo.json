@@ -26,7 +26,7 @@
       "normal": 300000,
       "per50": 120000,
       "aktif": true,
-      "harga": 250000,
+      "harga": 270000,
       "label": "Promo tahunan",
       "sampai": ""
     },
@@ -39,5 +39,5 @@
       "sampai": "2027-01-31"
     }
   },
-  "diperbarui": "2026-12-27T08:49:00.093Z"
+  "diperbarui": "2026-12-27T09:47:47.300Z"
 }
