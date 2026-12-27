@@ -598,20 +598,69 @@
       el.href = waLink(settings, el.dataset.klWa);
       el.target = '_blank'; el.rel = 'noopener';
     });
-    // Promo paket Selamanya (diatur di Aplikasi Admin): harga normal dicoret, berakhir otomatis setelah tanggalnya
+    // Harga & promo 3 paket Kelasku (diatur di Aplikasi Admin): kompatibel format lama (selamanya saja) & format baru (paketList)
     fetch('kelasku/promo.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((p) => {
+      if (!p) return;
       const hari = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
-      const kartu = document.querySelector('[data-kl-paket="selamanya"]');
-      if (!kartu || !p || !p.aktif || !(p.harga > 0) || (p.sampai && hari > p.sampai)) return;
       const rp = (n) => 'Rp ' + Number(n).toLocaleString('id-ID');
-      const isi = (sel, teks) => { const el = kartu.querySelector(sel); if (el) { el.textContent = teks; el.hidden = false; } };
-      isi('[data-kl-coret]', rp(p.normal || 750000));
-      isi('[data-kl-harga]', rp(p.harga));
-      isi('[data-kl-promo-pita]', p.label || 'Promo');
-      if (p.sampai) isi('[data-kl-promo-ket]', '🎁 ' + (p.label || 'Promo') + ' sampai ' + new Date(p.sampai + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }));
-      kartu.classList.add('kl-paket-promo');
-      const wa = kartu.querySelector('[data-kl-wa]');
-      if (wa) { wa.dataset.klWa = 'Halo admin, saya ingin membeli Kelasku paket SELAMANYA harga ' + (p.label || 'promo') + ' (' + rp(p.harga) + ', 300 siswa).'; wa.href = waLink(settings, wa.dataset.klWa); }
+      const fmtTgl = (s) => new Date(s + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+      const infoPaket = {
+        bulan: { nama: 'BULANAN', verb: 'berlangganan', unit: '/bulan' },
+        tahun: { nama: 'TAHUNAN', verb: 'berlangganan', unit: '/tahun' },
+        selamanya: { nama: 'SELAMANYA', verb: 'membeli', unit: '' }
+      };
+      const terapkan = (kode, data) => {
+        const kartu = document.querySelector('[data-kl-paket="' + kode + '"]');
+        if (!kartu || !data) return;
+        const meta = infoPaket[kode];
+        const normal = Number(data.normal) > 0 ? Number(data.normal) : 0;
+        const promoOn = !!(data.aktif && Number(data.harga) > 0 && (!data.sampai || hari <= data.sampai));
+        const tampilHarga = promoOn ? Number(data.harga) : normal;
+        const isi = (sel, teks, show = true) => { const el = kartu.querySelector(sel); if (el) { el.textContent = teks; el.hidden = !show; } };
+
+        if (tampilHarga > 0) isi('[data-kl-harga]', rp(tampilHarga), true);
+        if (data.per50 != null && Number(data.per50) >= 0) {
+          isi('[data-kl-per50]', '+' + rp(data.per50) + meta.unit, true);
+        }
+        if (kode === 'tahun' && tampilHarga > 0) {
+          const perBulan = Math.round(tampilHarga / 12);
+          isi('[data-kl-sub]', '/tahun (± ' + rp(perBulan) + '/bulan)', true);
+        }
+        if (promoOn) {
+          if (normal > 0 && normal !== Number(data.harga)) isi('[data-kl-coret]', rp(normal), true);
+          else isi('[data-kl-coret]', '', false);
+          isi('[data-kl-promo-pita]', data.label || 'Promo', true);
+          if (data.sampai) isi('[data-kl-promo-ket]', '🎁 ' + (data.label || 'Promo') + ' sampai ' + fmtTgl(data.sampai), true);
+          else isi('[data-kl-promo-ket]', '', false);
+          kartu.classList.add('kl-paket-promo');
+        } else {
+          isi('[data-kl-coret]', '', false);
+          isi('[data-kl-promo-ket]', '', false);
+          kartu.classList.remove('kl-paket-promo');
+          if (kode === 'tahun') {
+            const bulanNormal = (p.paketList && p.paketList.bulan && Number(p.paketList.bulan.normal)) || 50000;
+            const hemat = bulanNormal > 0 && normal > 0 ? Math.round((1 - normal / (bulanNormal * 12)) * 100) : 0;
+            if (hemat > 0) isi('[data-kl-promo-pita]', 'Hemat ' + hemat + '%', true);
+            else isi('[data-kl-promo-pita]', '', false);
+          } else {
+            isi('[data-kl-promo-pita]', '', false);
+          }
+        }
+        const wa = kartu.querySelector('[data-kl-wa]');
+        if (wa && tampilHarga > 0) {
+          wa.dataset.klWa = promoOn
+            ? `Halo admin, saya ingin ${meta.verb} Kelasku paket ${meta.nama} harga ${data.label || 'promo'} (${rp(tampilHarga)}${meta.unit}, 300 siswa).`
+            : `Halo admin, saya ingin ${meta.verb} Kelasku paket ${meta.nama} (${rp(tampilHarga)}${meta.unit}, 300 siswa).`;
+          wa.href = waLink(settings, wa.dataset.klWa);
+        }
+      };
+
+      if (p.paketList && typeof p.paketList === 'object') {
+        ['bulan', 'tahun', 'selamanya'].forEach((kode) => terapkan(kode, p.paketList[kode]));
+      } else if (p.aktif && p.harga > 0 && (!p.sampai || hari <= p.sampai)) {
+        // Fallback kompatibel format lama (hanya selamanya)
+        terapkan('selamanya', { normal: p.normal || 750000, aktif: true, harga: p.harga, label: p.label, sampai: p.sampai });
+      }
     }).catch(() => { /* tanpa promo */ });
     const footerWa = $('footer-wa-info');
     if (footerWa) footerWa.textContent = phone ? `Pesan & bantuan via WhatsApp: +${phone}` : 'Pesan & bantuan via WhatsApp';
