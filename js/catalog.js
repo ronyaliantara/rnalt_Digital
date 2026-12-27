@@ -440,29 +440,61 @@
     const box = $('hero-visual');
     const badge = $('hero-badge-text');
     const games = store.games.filter((g) => !isModul(g));
-    if (badge) badge.textContent = games.length ? `${games.length} game siap pakai` : 'Game pembelajaran digital';
+    if (badge) badge.textContent = games.length ? `Kelasku + ${games.length} game siap pakai` : 'Kelasku & game edukasi';
     if (!box) return;
 
     const featured = games.find((g) => safeSrc(g.coverImage) || (!isVideoSrc(g.image) && safeSrc(g.image)));
+    const klCard = `
+      <a class="hero-card hero-card-kelasku" href="#kelasku" aria-label="Lihat Kelasku">
+        <div class="hero-kl-media" aria-hidden="true">
+          <div class="hero-kl-bar">
+            <img src="kelasku/logo.svg" alt="" width="24" height="24">
+            <span>Kelasku · Ruang Guru</span>
+            <i class="hero-kl-live">● Live</i>
+          </div>
+          <div class="hero-kl-stats">
+            <div><b>300</b><span>Siswa</span></div>
+            <div><b>∞</b><span>Ujian</span></div>
+            <div><b>Auto</b><span>Nilai</span></div>
+          </div>
+          <div class="hero-kl-list">
+            <div class="hero-kl-row"><span>📝 PTS Matematika 8A</span><em>Terbit</em></div>
+            <div class="hero-kl-row"><span>🛡️ Anti-curang aktif</span><em>Aman</em></div>
+            <div class="hero-kl-row"><span>📊 Google Sheet</span><em>Tersimpan</em></div>
+          </div>
+        </div>
+        <div class="hero-card-body">
+          <span class="hero-card-title">Kelasku Online</span>
+          <span class="hero-card-price hero-kl-price" data-hero-kl-price>Coba Gratis</span>
+        </div>
+        <span class="hero-kl-tag" aria-hidden="true">★ Unggulan</span>
+      </a>`;
+
     if (!featured) {
-      box.hidden = true;
-      box.innerHTML = '';
+      box.hidden = false;
+      box.innerHTML = `<div class="hero-duo hero-duo-single">${klCard}</div>`;
       return;
     }
     const src = safeSrc(featured.coverImage) || safeSrc(featured.image);
     const minPrice = Math.min(...games.map((g) => Number(g.price) || 0));
+    const hasPromo = games.some((g) => promoOf(g));
     box.hidden = false;
     box.innerHTML = `
-      <a class="hero-card" href="play.html?id=${encodeURIComponent(featured.id)}" aria-label="Lihat ${escapeHtml(featured.title)}">
-        <div class="hero-card-media">
-          <img src="${escapeHtml(src)}" alt="${escapeHtml(featured.title)}" width="800" height="550" fetchpriority="high" decoding="async">
+      <div class="hero-duo">
+        ${klCard}
+        <div class="hero-game-slot">
+          <a class="hero-card" href="play.html?id=${encodeURIComponent(featured.id)}" aria-label="Lihat ${escapeHtml(featured.title)}">
+            <div class="hero-card-media">
+              <img src="${escapeHtml(src)}" alt="${escapeHtml(featured.title)}" width="800" height="550" fetchpriority="high" decoding="async">
+            </div>
+            <div class="hero-card-body">
+              <span class="hero-card-title">${escapeHtml(featured.title)}</span>
+              <span class="hero-card-price">${promoOf(featured) ? `<s>Rp ${formatIdr(promoOf(featured).orig)}</s> ` : ''}Rp ${formatIdr(featured.price)}</span>
+            </div>
+          </a>
+          <div class="hero-sticker${hasPromo ? ' is-promo' : ''}" aria-hidden="true"><span>${hasPromo ? 'Promo mulai' : 'Mulai'}<b>${shortPrice(minPrice).replace('Rp ', '')}</b></span></div>
         </div>
-        <div class="hero-card-body">
-          <span class="hero-card-title">${escapeHtml(featured.title)}</span>
-          <span class="hero-card-price">${promoOf(featured) ? `<s>Rp ${formatIdr(promoOf(featured).orig)}</s> ` : ''}Rp ${formatIdr(featured.price)}</span>
-        </div>
-      </a>
-      <div class="hero-sticker${games.some((g) => promoOf(g)) ? ' is-promo' : ''}" aria-hidden="true"><span>${games.some((g) => promoOf(g)) ? 'Promo mulai' : 'Mulai'}<b>${shortPrice(minPrice).replace('Rp ', '')}</b></span></div>`;
+      </div>`;
   }
 
   function renderStructuredData(store) {
