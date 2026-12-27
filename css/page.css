@@ -323,11 +323,11 @@ a {
 
 .hero-inner {
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-  gap: 56px;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 42px;
   align-items: center;
-  padding-top: 72px;
-  padding-bottom: 80px;
+  padding-top: 64px;
+  padding-bottom: 72px;
 }
 
 .hero-badge {
@@ -398,13 +398,38 @@ a {
   position: relative;
 }
 
+.hero-duo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: stretch;
+}
+
+.hero-duo-single {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 360px;
+  margin-left: auto;
+}
+
+.hero-game-slot {
+  position: relative;
+  display: flex;
+}
+
+.hero-game-slot .hero-card {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
 .hero-card {
   position: relative;
-  display: block;
+  display: flex;
+  flex-direction: column;
   background: var(--card);
   border: var(--edge);
-  border-radius: 26px;
-  box-shadow: 0 8px 0 var(--ink);
+  border-radius: 22px;
+  box-shadow: 0 7px 0 var(--ink);
   overflow: hidden;
   text-decoration: none;
   color: var(--ink);
@@ -414,11 +439,11 @@ a {
 
 .hero-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 11px 0 var(--ink);
+  box-shadow: 0 10px 0 var(--ink);
 }
 
 .hero-card-media {
-  aspect-ratio: 16 / 11;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
   background: linear-gradient(135deg, #17c3cf, #2f5fe8);
 }
@@ -438,41 +463,175 @@ a {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 16px 20px 18px;
+  gap: 10px;
+  padding: 13px 14px 14px;
   border-top: var(--edge);
+  margin-top: auto;
 }
 
 .hero-card-title {
-  font-size: 15.5px;
+  font-size: 14.5px;
   font-weight: 700;
-  line-height: 1.35;
+  line-height: 1.3;
+  min-width: 0;
 }
 
 .hero-card-price {
   flex-shrink: 0;
-  padding: 6px 14px;
+  padding: 5px 10px;
   background: var(--amber);
   border: var(--edge);
   border-radius: 999px;
-  font-size: 14px;
+  font-size: 12.5px;
   font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Kartu Kelasku di samping game pada Hero */
+.hero-card-kelasku {
+  overflow: visible;
+}
+
+.hero-kl-media {
+  aspect-ratio: 4 / 3;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  background: linear-gradient(145deg, #0f1c42 0%, #243b8c 55%, #5b21b6 100%);
+  color: #fff;
+  border-radius: 19px 19px 0 0;
+  overflow: hidden;
+}
+
+.hero-kl-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.hero-kl-bar img {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  flex: none;
+}
+
+.hero-kl-bar span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hero-kl-live {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.22);
+  color: #86efac;
+  flex: none;
+}
+
+.hero-kl-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.hero-kl-stats div {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 9px;
+  padding: 5px 4px;
+  text-align: center;
+  line-height: 1.15;
+}
+
+.hero-kl-stats b {
+  display: block;
+  font-size: 13px;
+  color: #fde047;
+}
+
+.hero-kl-stats span {
+  font-size: 9.5px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.hero-kl-list {
+  display: grid;
+  gap: 5px;
+}
+
+.hero-kl-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.hero-kl-row span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hero-kl-row em {
+  font-style: normal;
+  font-size: 9px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #166534;
+  flex: none;
+}
+
+.hero-kl-price {
+  background: #16a34a;
+  color: #fff;
+}
+
+.hero-kl-tag {
+  position: absolute;
+  top: -12px;
+  left: 14px;
+  z-index: 2;
+  padding: 3px 10px;
+  background: var(--amber);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  box-shadow: 0 2px 0 var(--ink);
 }
 
 .hero-sticker {
   position: absolute;
-  right: -14px;
-  top: -18px;
+  right: -12px;
+  top: -16px;
   z-index: 2;
   display: grid;
   place-items: center;
-  width: 92px;
-  height: 92px;
+  width: 78px;
+  height: 78px;
   background: var(--mint);
   border: var(--edge);
   border-radius: 50%;
   box-shadow: 0 4px 0 var(--ink);
-  font-size: 12.5px;
+  font-size: 10.5px;
   font-weight: 700;
   line-height: 1.2;
   text-align: center;
@@ -481,7 +640,7 @@ a {
 
 .hero-sticker b {
   display: block;
-  font-size: 22px;
+  font-size: 18px;
 }
 
 /* Animasi masuk satu kali saat halaman dibuka */
@@ -1776,7 +1935,12 @@ a {
   }
 
   .hero-visual {
-    max-width: 560px;
+    max-width: 640px;
+  }
+
+  .hero-duo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
   }
 
   .steps-grid {
@@ -1855,11 +2019,16 @@ a {
     flex: 1 1 100%;
   }
 
+  .hero-duo {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
   .hero-sticker {
     right: -6px;
-    width: 78px;
-    height: 78px;
-    font-size: 11px;
+    width: 74px;
+    height: 74px;
+    font-size: 10px;
   }
 
   .hero-sticker b {
