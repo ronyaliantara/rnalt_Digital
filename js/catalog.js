@@ -447,24 +447,31 @@
     const klCard = `
       <a class="hero-card hero-card-kelasku" href="#kelasku" aria-label="Lihat Kelasku">
         <div class="hero-kl-media" aria-hidden="true">
+          <div class="hero-kl-glow"></div>
           <div class="hero-kl-bar">
             <img src="kelasku/logo.svg" alt="" width="24" height="24">
             <span>Kelasku · Ruang Guru</span>
-            <i class="hero-kl-live">● Live</i>
+            <i class="hero-kl-live"><b></b>Live</i>
           </div>
           <div class="hero-kl-stats">
             <div><b>300</b><span>Siswa</span></div>
             <div><b>∞</b><span>Ujian</span></div>
             <div><b>Auto</b><span>Nilai</span></div>
           </div>
+          <div class="hero-kl-prog">
+            <div class="hero-kl-prog-top"><span>🎯 PTS Matematika 8A</span><b>28/30 selesai</b></div>
+            <div class="hero-kl-prog-bar"><i style="width:92%"></i></div>
+          </div>
           <div class="hero-kl-list">
-            <div class="hero-kl-row"><span>📝 PTS Matematika 8A</span><em>Terbit</em></div>
             <div class="hero-kl-row"><span>🛡️ Anti-curang aktif</span><em>Aman</em></div>
-            <div class="hero-kl-row"><span>📊 Google Sheet</span><em>Tersimpan</em></div>
+            <div class="hero-kl-row"><span>📊 Rekap &amp; Google Sheet</span><em>Tersimpan</em></div>
           </div>
         </div>
         <div class="hero-card-body">
-          <span class="hero-card-title">Kelasku Online</span>
+          <div class="hero-card-meta">
+            <span class="hero-card-title">Kelasku Online</span>
+            <span class="hero-card-sub">Materi, ujian &amp; nilai otomatis</span>
+          </div>
           <span class="hero-card-price hero-kl-price" data-hero-kl-price>Coba Gratis</span>
         </div>
         <span class="hero-kl-tag" aria-hidden="true">★ Unggulan</span>
@@ -483,12 +490,15 @@
       <div class="hero-duo">
         ${klCard}
         <div class="hero-game-slot">
-          <a class="hero-card" href="play.html?id=${encodeURIComponent(featured.id)}" aria-label="Lihat ${escapeHtml(featured.title)}">
+          <a class="hero-card hero-card-game" href="play.html?id=${encodeURIComponent(featured.id)}" aria-label="Lihat ${escapeHtml(featured.title)}">
             <div class="hero-card-media">
-              <img src="${escapeHtml(src)}" alt="${escapeHtml(featured.title)}" width="800" height="550" fetchpriority="high" decoding="async">
+              <img src="${escapeHtml(src)}" alt="${escapeHtml(featured.title)}" width="800" height="500" fetchpriority="high" decoding="async">
             </div>
             <div class="hero-card-body">
-              <span class="hero-card-title">${escapeHtml(featured.title)}</span>
+              <div class="hero-card-meta">
+                <span class="hero-card-title">${escapeHtml(featured.title)}</span>
+                <span class="hero-card-sub">${games.length}+ game kuis interaktif</span>
+              </div>
               <span class="hero-card-price">${promoOf(featured) ? `<s>Rp ${formatIdr(promoOf(featured).orig)}</s> ` : ''}Rp ${formatIdr(featured.price)}</span>
             </div>
           </a>
