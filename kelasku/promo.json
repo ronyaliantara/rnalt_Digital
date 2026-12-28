@@ -17,18 +17,18 @@
     "bulan": {
       "normal": 50000,
       "per50": 20000,
-      "aktif": true,
-      "harga": 40000,
-      "label": "Promo bulanan",
+      "aktif": false,
+      "harga": 50000,
+      "label": "",
       "sampai": ""
     },
     "tahun": {
       "normal": 300000,
       "per50": 120000,
-      "aktif": true,
-      "harga": 270000,
-      "label": "Promo tahunan",
-      "sampai": "2027-01-27"
+      "aktif": false,
+      "harga": 300000,
+      "label": "",
+      "sampai": ""
     },
     "selamanya": {
       "normal": 750000,
@@ -39,5 +39,5 @@
       "sampai": "2027-01-31"
     }
   },
-  "diperbarui": "2026-12-27T09:48:23.286Z"
+  "diperbarui": "2026-12-28T06:11:47.797Z"
 }
