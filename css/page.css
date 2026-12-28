@@ -2752,6 +2752,42 @@ a {
 .kl-fitur li > span { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: var(--edge); border-radius: 12px; background: var(--amber-tint); font-size: 1.35rem; line-height: 1; }
 .kl-fitur h3 { font-size: 1rem; font-weight: 700; color: var(--ink); }
 .kl-fitur p { margin-top: 4px; font-size: 13.5px; color: var(--muted); }
+.kl-versi-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 580px;
+  margin: 0 auto 28px;
+  padding: 6px;
+  background: rgba(15, 23, 42, 0.45);
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  border-radius: 18px;
+}
+.kl-versi-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 2px solid transparent;
+  border-radius: 13px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.85);
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+.kl-versi-tab span { font-size: 1.25rem; line-height: 1.1; }
+.kl-versi-tab b { font-size: 14.5px; font-weight: 800; }
+.kl-versi-tab small { font-size: 11.5px; opacity: 0.85; }
+.kl-versi-tab:hover { background: rgba(255, 255, 255, 0.12); }
+.kl-versi-tab.is-active {
+  background: var(--amber);
+  color: var(--ink);
+  border-color: var(--ink);
+  box-shadow: 0 3px 0 #050a18;
+}
+.kl-versi-tab.is-active small { opacity: 0.9; font-weight: 600; }
 .kl-harga-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; max-width: 1080px; margin: 0 auto; }
 .kl-paket { position: relative; display: flex; flex-direction: column; padding: 28px 24px 24px; background: var(--card); color: var(--ink); border: 2px solid var(--ink); border-radius: var(--radius); box-shadow: 0 6px 0 #050a18; transition: transform 0.16s ease, box-shadow 0.16s ease; }
 .kl-paket:hover { transform: translateY(-3px); box-shadow: 0 9px 0 #050a18; }

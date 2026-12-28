@@ -640,9 +640,15 @@
       el.href = waLink(settings, el.dataset.klWa);
       el.target = '_blank'; el.rel = 'noopener';
     });
-    // Harga & promo 3 paket Kelasku (diatur di Aplikasi Admin): kompatibel format lama (selamanya saja) & format baru (paketList)
-    fetch('kelasku/promo.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((p) => {
-      if (!p) return;
+    // Harga & promo 2 versi Kelasku (Kelas Kecil 100 siswa & Kelas Besar/Sekolah 300 siswa)
+    const klTabs = document.getElementById('kl-versi-tabs');
+    let klVersiAktif = 'besar';
+    let klPromoData = null;
+    const klDefBesar = { bulan: 50000, bulanPer50: 20000, tahun: 300000, tahunPer50: 120000, selamanya: 750000, selamanyaPer50: 150000 };
+    const klDefKecil = { bulan: 30000, tahun: 180000, selamanya: 450000 };
+
+    function renderKelaskuPaket() {
+      const p = klPromoData;
       const hari = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
       const rp = (n) => 'Rp ' + Number(n).toLocaleString('id-ID');
       const fmtTgl = (s) => new Date(s + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -651,28 +657,55 @@
         tahun: { nama: 'TAHUNAN', verb: 'berlangganan', unit: '/tahun' },
         selamanya: { nama: 'SELAMANYA', verb: 'membeli', unit: '' }
       };
-      const terapkan = (kode, data) => {
+      const isKecil = klVersiAktif === 'kecil';
+      const hk = (p && p.hargaKecil) || klDefKecil;
+      const hb = (p && p.hargaNormal) || klDefBesar;
+      const pl = (p && p.paketList) || null;
+
+      ['bulan', 'tahun', 'selamanya'].forEach((kode) => {
         const kartu = document.querySelector('[data-kl-paket="' + kode + '"]');
-        if (!kartu || !data) return;
+        if (!kartu) return;
         const meta = infoPaket[kode];
-        const normal = Number(data.normal) > 0 ? Number(data.normal) : 0;
-        const promoOn = !!(data.aktif && Number(data.harga) > 0 && (!data.sampai || hari <= data.sampai));
-        const tampilHarga = promoOn ? Number(data.harga) : normal;
         const isi = (sel, teks, show = true) => { const el = kartu.querySelector(sel); if (el) { el.textContent = teks; el.hidden = !show; } };
+        const siswaEl = kartu.querySelector('[data-kl-siswa-txt]');
+        if (siswaEl) siswaEl.innerHTML = isKecil ? 'Maksimal <b>100 siswa</b> (semua kelas)' : 'Sampai <b>300 siswa</b> (semua kelas)';
+        const per50Row = kartu.querySelector('[data-kl-per50-row]');
+        if (per50Row) per50Row.hidden = isKecil;
+
+        let normal, tampilHarga, promoOn = false, label = '', sampai = '', per50 = 0;
+        if (isKecil) {
+          normal = Number(hk[kode]) || klDefKecil[kode];
+          tampilHarga = normal;
+        } else {
+          const item = pl && pl[kode] ? pl[kode] : null;
+          normal = (item && Number(item.normal)) || Number(hb[kode]) || klDefBesar[kode];
+          per50 = (item && item.per50 != null) ? Number(item.per50) : Number(hb[kode + 'Per50'] || klDefBesar[kode + 'Per50']);
+          if (item) {
+            promoOn = !!(item.aktif && Number(item.harga) > 0 && (!item.sampai || hari <= item.sampai));
+            tampilHarga = promoOn ? Number(item.harga) : normal;
+            label = item.label || 'Promo';
+            sampai = item.sampai || '';
+          } else if (kode === 'selamanya' && p && p.aktif && p.harga > 0 && (!p.sampai || hari <= p.sampai)) {
+            normal = Number(p.normal) || klDefBesar.selamanya;
+            promoOn = true;
+            tampilHarga = Number(p.harga);
+            label = p.label || 'Promo';
+            sampai = p.sampai || '';
+          } else {
+            tampilHarga = normal;
+          }
+        }
 
         if (tampilHarga > 0) isi('[data-kl-harga]', rp(tampilHarga), true);
-        if (data.per50 != null && Number(data.per50) >= 0) {
-          isi('[data-kl-per50]', '+' + rp(data.per50) + meta.unit, true);
-        }
+        if (!isKecil) isi('[data-kl-per50]', '+' + rp(per50) + meta.unit, true);
         if (kode === 'tahun' && tampilHarga > 0) {
-          const perBulan = Math.round(tampilHarga / 12);
-          isi('[data-kl-sub]', '/tahun (± ' + rp(perBulan) + '/bulan)', true);
+          isi('[data-kl-sub]', '/tahun (± ' + rp(Math.round(tampilHarga / 12)) + '/bulan)', true);
         }
         if (promoOn) {
-          if (normal > 0 && normal !== Number(data.harga)) isi('[data-kl-coret]', rp(normal), true);
+          if (normal > 0 && normal !== tampilHarga) isi('[data-kl-coret]', rp(normal), true);
           else isi('[data-kl-coret]', '', false);
-          isi('[data-kl-promo-pita]', data.label || 'Promo', true);
-          if (data.sampai) isi('[data-kl-promo-ket]', '🎁 ' + (data.label || 'Promo') + ' sampai ' + fmtTgl(data.sampai), true);
+          isi('[data-kl-promo-pita]', label, true);
+          if (sampai) isi('[data-kl-promo-ket]', '🎁 ' + label + ' sampai ' + fmtTgl(sampai), true);
           else isi('[data-kl-promo-ket]', '', false);
           kartu.classList.add('kl-paket-promo');
         } else {
@@ -680,7 +713,7 @@
           isi('[data-kl-promo-ket]', '', false);
           kartu.classList.remove('kl-paket-promo');
           if (kode === 'tahun') {
-            const bulanNormal = (p.paketList && p.paketList.bulan && Number(p.paketList.bulan.normal)) || 50000;
+            const bulanNormal = isKecil ? (Number(hk.bulan) || klDefKecil.bulan) : (Number((pl && pl.bulan && pl.bulan.normal) || hb.bulan || klDefBesar.bulan));
             const hemat = bulanNormal > 0 && normal > 0 ? Math.round((1 - normal / (bulanNormal * 12)) * 100) : 0;
             if (hemat > 0) isi('[data-kl-promo-pita]', 'Hemat ' + hemat + '%', true);
             else isi('[data-kl-promo-pita]', '', false);
@@ -690,20 +723,32 @@
         }
         const wa = kartu.querySelector('[data-kl-wa]');
         if (wa && tampilHarga > 0) {
+          const vLabel = isKecil ? 'Kelas Kecil (maks. 100 siswa)' : 'Kelas Besar / Sekolah (300 siswa)';
           wa.dataset.klWa = promoOn
-            ? `Halo admin, saya ingin ${meta.verb} Kelasku paket ${meta.nama} harga ${data.label || 'promo'} (${rp(tampilHarga)}${meta.unit}, 300 siswa).`
-            : `Halo admin, saya ingin ${meta.verb} Kelasku paket ${meta.nama} (${rp(tampilHarga)}${meta.unit}, 300 siswa).`;
+            ? `Halo admin, saya ingin ${meta.verb} Kelasku ${vLabel} paket ${meta.nama} harga ${label} (${rp(tampilHarga)}${meta.unit}).`
+            : `Halo admin, saya ingin ${meta.verb} Kelasku ${vLabel} paket ${meta.nama} (${rp(tampilHarga)}${meta.unit}).`;
           wa.href = waLink(settings, wa.dataset.klWa);
         }
-      };
+      });
+    }
 
-      if (p.paketList && typeof p.paketList === 'object') {
-        ['bulan', 'tahun', 'selamanya'].forEach((kode) => terapkan(kode, p.paketList[kode]));
-      } else if (p.aktif && p.harga > 0 && (!p.sampai || hari <= p.sampai)) {
-        // Fallback kompatibel format lama (hanya selamanya)
-        terapkan('selamanya', { normal: p.normal || 750000, aktif: true, harga: p.harga, label: p.label, sampai: p.sampai });
-      }
-    }).catch(() => { /* tanpa promo */ });
+    if (klTabs) {
+      klTabs.addEventListener('click', (ev) => {
+        const btn = ev.target.closest('[data-kl-versi]');
+        if (!btn) return;
+        klVersiAktif = btn.dataset.klVersi === 'kecil' ? 'kecil' : 'besar';
+        klTabs.querySelectorAll('[data-kl-versi]').forEach((b) => {
+          const on = b.dataset.klVersi === klVersiAktif;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        renderKelaskuPaket();
+      });
+    }
+    fetch('kelasku/promo.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((p) => {
+      klPromoData = p;
+      renderKelaskuPaket();
+    }).catch(() => { renderKelaskuPaket(); });
     const footerWa = $('footer-wa-info');
     if (footerWa) footerWa.textContent = phone ? `Pesan & bantuan via WhatsApp: +${phone}` : 'Pesan & bantuan via WhatsApp';
 

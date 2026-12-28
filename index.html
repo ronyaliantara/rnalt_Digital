@@ -22,7 +22,7 @@
   <meta name="twitter:card" content="summary_large_image">
 
   <link rel="preload" href="assets/fonts/poppins-Bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/page.css?v=20261227d">
+  <link rel="stylesheet" href="css/page.css?v=20261228a">
 
   <script type="application/ld+json">
   {
@@ -140,6 +140,19 @@
           <li><span aria-hidden="true">📊</span><div><h3>Rekap nilai ke Excel</h3><p>Unduh nilai dan absensi ke Excel, soal ke Word. Data juga tersalin ke Google Sheet Anda.</p></div></li>
         </ul>
 
+        <div class="kl-versi-tabs" id="kl-versi-tabs" role="tablist" aria-label="Pilih versi Kelasku">
+          <button type="button" role="tab" class="kl-versi-tab" data-kl-versi="kecil" aria-selected="false">
+            <span aria-hidden="true">👨‍🏫</span>
+            <b>Kelas Kecil</b>
+            <small>Maks. 100 siswa · Les &amp; bimbel</small>
+          </button>
+          <button type="button" role="tab" class="kl-versi-tab is-active" data-kl-versi="besar" aria-selected="true">
+            <span aria-hidden="true">🏫</span>
+            <b>Kelas Besar / Sekolah</b>
+            <small>300 siswa · Bisa tambah /50</small>
+          </button>
+        </div>
+
         <div class="kl-harga-grid">
           <article class="kl-paket" data-kl-paket="bulan">
             <p class="kl-pita kl-pita-promo" data-kl-promo-pita hidden></p>
@@ -147,12 +160,12 @@
             <p class="kl-angka"><del class="kl-coret" data-kl-coret hidden>Rp 50.000</del><b data-kl-harga>Rp 50.000</b><span data-kl-sub>/bulan</span></p>
             <p class="kl-promo-ket" data-kl-promo-ket hidden></p>
             <ul>
-              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Sampai <b>300 siswa</b> (semua kelas)</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span data-kl-siswa-txt>Sampai <b>300 siswa</b> (semua kelas)</span></li>
               <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Ujian &amp; materi <b>tanpa batas</b></span></li>
               <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Garansi perbaikan gratis selama berlangganan</span></li>
-              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Tambah siswa: <b data-kl-per50>+Rp 20.000/bulan</b> per 50 siswa</span></li>
+              <li data-kl-per50-row><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Tambah siswa: <b data-kl-per50>+Rp 20.000/bulan</b> per 50 siswa</span></li>
             </ul>
-            <a href="#" class="btn btn-block" data-kl-wa="Halo admin, saya ingin berlangganan Kelasku paket BULANAN (Rp 50.000/bulan, 300 siswa).">Pilih bulanan</a>
+            <a href="#" class="btn btn-block" data-kl-wa="Halo admin, saya ingin berlangganan Kelasku Kelas Besar paket BULANAN (Rp 50.000/bulan, 300 siswa).">Pilih bulanan</a>
           </article>
           <article class="kl-paket kl-paket-utama" data-kl-paket="tahun">
             <p class="kl-pita" data-kl-promo-pita>Hemat 50%</p>
@@ -160,12 +173,12 @@
             <p class="kl-angka"><del class="kl-coret" data-kl-coret hidden>Rp 300.000</del><b data-kl-harga>Rp 300.000</b><span data-kl-sub>/tahun (± Rp 25.000/bulan)</span></p>
             <p class="kl-promo-ket" data-kl-promo-ket hidden></p>
             <ul>
-              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Sampai <b>300 siswa</b> (semua kelas)</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span data-kl-siswa-txt>Sampai <b>300 siswa</b> (semua kelas)</span></li>
               <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Ujian &amp; materi <b>tanpa batas</b></span></li>
               <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Garansi perbaikan gratis <b>1 tahun</b></span></li>
-              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Tambah siswa: <b data-kl-per50>+Rp 120.000/tahun</b> per 50 siswa</span></li>
+              <li data-kl-per50-row><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Tambah siswa: <b data-kl-per50>+Rp 120.000/tahun</b> per 50 siswa</span></li>
             </ul>
-            <a href="#" class="btn btn-primary btn-block" data-kl-wa="Halo admin, saya ingin berlangganan Kelasku paket TAHUNAN (Rp 300.000/tahun, 300 siswa).">Pilih tahunan</a>
+            <a href="#" class="btn btn-primary btn-block" data-kl-wa="Halo admin, saya ingin berlangganan Kelasku Kelas Besar paket TAHUNAN (Rp 300.000/tahun, 300 siswa).">Pilih tahunan</a>
           </article>
           <article class="kl-paket" data-kl-paket="selamanya">
             <p class="kl-pita kl-pita-promo" data-kl-promo-pita hidden></p>
@@ -173,12 +186,12 @@
             <p class="kl-angka"><del class="kl-coret" data-kl-coret hidden>Rp 750.000</del><b data-kl-harga>Rp 750.000</b><span data-kl-sub>sekali bayar</span></p>
             <p class="kl-promo-ket" data-kl-promo-ket hidden></p>
             <ul>
-              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Sampai <b>300 siswa</b> (semua kelas)</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span data-kl-siswa-txt>Sampai <b>300 siswa</b> (semua kelas)</span></li>
               <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Ujian &amp; materi <b>tanpa batas</b></span></li>
               <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Garansi perbaikan gratis <b>6 bulan</b></span></li>
-              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Tambah siswa: <b data-kl-per50>+Rp 150.000</b> per 50 siswa, sekali bayar</span></li>
+              <li data-kl-per50-row><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Tambah siswa: <b data-kl-per50>+Rp 150.000</b> per 50 siswa, sekali bayar</span></li>
             </ul>
-            <a href="#" class="btn btn-block" data-kl-wa="Halo admin, saya ingin membeli Kelasku paket SELAMANYA (Rp 750.000, 300 siswa).">Pilih selamanya</a>
+            <a href="#" class="btn btn-block" data-kl-wa="Halo admin, saya ingin membeli Kelasku Kelas Besar paket SELAMANYA (Rp 750.000, 300 siswa).">Pilih selamanya</a>
           </article>
         </div>
 
@@ -611,6 +624,6 @@ Pembahasan: Jakarta adalah ibu kota Indonesia.</pre>
   <script src="js/vendor/qrcode.js"></script>
   <script src="js/qris-helper.js"></script>
   <script src="js/store.js?v=20261111a"></script>
-  <script src="js/catalog.js?v=20261227d"></script>
+  <script src="js/catalog.js?v=20261228a"></script>
 </body>
 </html>
